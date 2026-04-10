@@ -8,13 +8,13 @@ module.exports = {
         dateTo: req.query.date_to,
       });
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดรายงานไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดรายงานไม่สำเร็จ' });
     }
   },
 };

@@ -1,7 +1,3 @@
-// API Controller - สอนการใช้ Express Response
-// res.status(code) - กำหนด HTTP status code
-// res.json(data) - ส่งข้อมูล JSON กลับไป
-
 const adminData = require('../data/admin.data');
 const orderData = require('../data/order.data');
 
@@ -11,7 +7,7 @@ module.exports = {
       res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'Server Error' });
+      res.status(500).json({ message: 'Server Error' });
     }
   },
 
@@ -19,17 +15,14 @@ module.exports = {
     try {
       const user = req.user || null;
       const tableCode = req.query.table_code || null;
-
+      
       const [menuItems, tables] = await Promise.all([
         adminData.listAvailableMenuItems(),
         adminData.listActiveTables(),
       ]);
-
-      const data = {
-        menuItems,
-        tables,
-      };
-
+      
+      const data = { menuItems, tables };
+      
       if (user) {
         const [orders, preselectedTable] = await Promise.all([
           orderData.listCustomerOrders(user.id),
@@ -38,11 +31,11 @@ module.exports = {
         data.orders = orders;
         data.preselectedTable = preselectedTable;
       }
-
-      res.status(200).json({ ok: true, data });
+      
+      res.status(200).json({ data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดเมนูไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดเมนูไม่สำเร็จ' });
     }
   },
 };

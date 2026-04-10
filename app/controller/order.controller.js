@@ -13,13 +13,13 @@ module.exports = {
         dateTo: req.query.date_to,
       });
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดออเดอร์ไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดออเดอร์ไม่สำเร็จ' });
     }
   },
 
@@ -27,13 +27,13 @@ module.exports = {
     try {
       const result = await orderService.getCreateOrderData();
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดข้อมูลตั้งต้นไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดข้อมูลตั้งต้นไม่สำเร็จ' });
     }
   },
 
@@ -41,13 +41,13 @@ module.exports = {
     try {
       const result = await orderService.createOrder(req.user, req.body);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(201).json({ ok: true, data: result.data });
+      res.status(201).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'สร้างออเดอร์ไม่สำเร็จ' });
+      res.status(500).json({ message: 'สร้างออเดอร์ไม่สำเร็จ' });
     }
   },
 
@@ -55,13 +55,13 @@ module.exports = {
     try {
       const result = await orderService.getOrderDetail(req.params.orderId, req.user);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ' });
     }
   },
 
@@ -69,13 +69,13 @@ module.exports = {
     try {
       const result = await orderService.addItem(req.user, req.params.orderId, req.body);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(201).json({ ok: true, data: result.data });
+      res.status(201).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'เพิ่มรายการอาหารไม่สำเร็จ' });
+      res.status(500).json({ message: 'เพิ่มรายการอาหารไม่สำเร็จ' });
     }
   },
 
@@ -83,13 +83,13 @@ module.exports = {
     try {
       const result = await orderService.updateItem(req.user, req.params.orderId, req.params.itemId, req.body);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'แก้ไขรายการอาหารไม่สำเร็จ' });
+      res.status(500).json({ message: 'แก้ไขรายการอาหารไม่สำเร็จ' });
     }
   },
 
@@ -97,13 +97,13 @@ module.exports = {
     try {
       const result = await orderService.cancelItem(req.user, req.params.orderId, req.params.itemId, req.body);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ยกเลิกรายการอาหารไม่สำเร็จ' });
+      res.status(500).json({ message: 'ยกเลิกรายการอาหารไม่สำเร็จ' });
     }
   },
 
@@ -111,13 +111,13 @@ module.exports = {
     try {
       const result = await orderService.submitToKitchen(req.user, req.params.orderId);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ส่งออเดอร์เข้าครัวไม่สำเร็จ' });
+      res.status(500).json({ message: 'ส่งออเดอร์เข้าครัวไม่สำเร็จ' });
     }
   },
 
@@ -125,13 +125,13 @@ module.exports = {
     try {
       const result = await orderService.updateDiscount(req.user, req.params.orderId, req.body);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'อัปเดตส่วนลดไม่สำเร็จ' });
+      res.status(500).json({ message: 'อัปเดตส่วนลดไม่สำเร็จ' });
     }
   },
 
@@ -139,13 +139,13 @@ module.exports = {
     try {
       const result = await orderService.recordPayment(req.user, req.params.orderId, req.body);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'บันทึกการชำระเงินไม่สำเร็จ' });
+      res.status(500).json({ message: 'บันทึกการชำระเงินไม่สำเร็จ' });
     }
   },
 
@@ -153,13 +153,13 @@ module.exports = {
     try {
       const result = await orderService.closeOrder(req.user, req.params.orderId);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ปิดบิลไม่สำเร็จ' });
+      res.status(500).json({ message: 'ปิดบิลไม่สำเร็จ' });
     }
   },
 };

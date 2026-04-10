@@ -5,13 +5,13 @@ module.exports = {
     try {
       const result = await customerService.getMenuPageData(req.user, req.query);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดเมนูลูกค้าไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดเมนูลูกค้าไม่สำเร็จ' });
     }
   },
 
@@ -19,13 +19,13 @@ module.exports = {
     try {
       const result = await customerService.getHistoryData(req.user);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดประวัติออเดอร์ไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดประวัติออเดอร์ไม่สำเร็จ' });
     }
   },
 };

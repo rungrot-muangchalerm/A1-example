@@ -5,13 +5,13 @@ module.exports = {
     try {
       const result = await adminService.getUsersData();
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดข้อมูลผู้ใช้ไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดข้อมูลผู้ใช้ไม่สำเร็จ' });
     }
   },
 
@@ -26,13 +26,13 @@ module.exports = {
         phone: req.body.phone,
       });
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'บันทึกข้อมูลผู้ใช้ไม่สำเร็จ' });
+      res.status(500).json({ message: 'บันทึกข้อมูลผู้ใช้ไม่สำเร็จ' });
     }
   },
 
@@ -40,13 +40,13 @@ module.exports = {
     try {
       const result = await adminService.deactivateUser(req.body.user_id);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ปิดใช้งานผู้ใช้ไม่สำเร็จ' });
+      res.status(500).json({ message: 'ปิดใช้งานผู้ใช้ไม่สำเร็จ' });
     }
   },
 
@@ -54,13 +54,13 @@ module.exports = {
     try {
       const result = await adminService.getCategoriesData();
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดหมวดหมู่ไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดหมวดหมู่ไม่สำเร็จ' });
     }
   },
 
@@ -73,13 +73,13 @@ module.exports = {
         isActive: req.body.is_active,
       });
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'บันทึกหมวดหมู่ไม่สำเร็จ' });
+      res.status(500).json({ message: 'บันทึกหมวดหมู่ไม่สำเร็จ' });
     }
   },
 
@@ -87,13 +87,13 @@ module.exports = {
     try {
       const result = await adminService.deactivateCategory(req.body.category_id);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ปิดใช้งานหมวดหมู่ไม่สำเร็จ' });
+      res.status(500).json({ message: 'ปิดใช้งานหมวดหมู่ไม่สำเร็จ' });
     }
   },
 
@@ -101,13 +101,13 @@ module.exports = {
     try {
       const result = await adminService.getMenuData();
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดเมนูไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดเมนูไม่สำเร็จ' });
     }
   },
 
@@ -126,13 +126,13 @@ module.exports = {
         req.file
       );
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'บันทึกข้อมูลเมนูไม่สำเร็จ' });
+      res.status(500).json({ message: 'บันทึกข้อมูลเมนูไม่สำเร็จ' });
     }
   },
 
@@ -140,13 +140,13 @@ module.exports = {
     try {
       const result = await adminService.deactivateMenuItem(req.body.menu_item_id);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ปิดใช้งานเมนูไม่สำเร็จ' });
+      res.status(500).json({ message: 'ปิดใช้งานเมนูไม่สำเร็จ' });
     }
   },
 
@@ -154,13 +154,13 @@ module.exports = {
     try {
       const result = await adminService.getTablesData();
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดข้อมูลโต๊ะไม่สำเร็จ' });
+      res.status(500).json({ message: 'โหลดข้อมูลโต๊ะไม่สำเร็จ' });
     }
   },
 
@@ -174,13 +174,13 @@ module.exports = {
         isActive: req.body.is_active,
       });
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'บันทึกข้อมูลโต๊ะไม่สำเร็จ' });
+      res.status(500).json({ message: 'บันทึกข้อมูลโต๊ะไม่สำเร็จ' });
     }
   },
 
@@ -188,13 +188,13 @@ module.exports = {
     try {
       const result = await adminService.deactivateTable(req.body.table_id);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
+      res.status(200).json({ data: result.data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ปิดใช้งานโต๊ะไม่สำเร็จ' });
+      res.status(500).json({ message: 'ปิดใช้งานโต๊ะไม่สำเร็จ' });
     }
   },
 };

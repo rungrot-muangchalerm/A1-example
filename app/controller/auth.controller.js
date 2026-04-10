@@ -14,7 +14,6 @@ module.exports = {
         const redirectPath = authService.getRedirectPath(result.data);
 
         res.status(200).json({
-          ok: true,
           message: 'เข้าสู่ระบบสำเร็จ',
           data: {
             user: {
@@ -29,10 +28,10 @@ module.exports = {
         return;
       }
 
-      res.status(401).json({ ok: false, message: result.message });
+      res.status(401).json({ message: result.message });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
+      res.status(500).json({ message: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
     }
   },
 
@@ -52,7 +51,6 @@ module.exports = {
         const redirectPath = authService.getRedirectPath(result.data);
 
         res.status(201).json({
-          ok: true,
           message: 'สมัครสมาชิกสำเร็จ',
           data: {
             user: {
@@ -67,10 +65,10 @@ module.exports = {
         return;
       }
 
-      res.status(400).json({ ok: false, message: result.message });
+      res.status(400).json({ message: result.message });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาดในการสมัครสมาชิก' });
+      res.status(500).json({ message: 'เกิดข้อผิดพลาดในการสมัครสมาชิก' });
     }
   },
 
@@ -78,21 +76,20 @@ module.exports = {
     try {
       jwtMiddleware.revoke(req, res, () => { });
       jwtMiddleware.clearTokenCookie(res);
-      res.status(200).json({ ok: true, message: 'ออกจากระบบเรียบร้อยแล้ว' });
+      res.status(200).json({ message: 'ออกจากระบบเรียบร้อยแล้ว' });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาดในการออกจากระบบ' });
+      res.status(500).json({ message: 'เกิดข้อผิดพลาดในการออกจากระบบ' });
     }
   },
 
   me: async (req, res) => {
     try {
       if (!req.user) {
-        res.status(401).json({ ok: false, message: 'ไม่ได้เข้าสู่ระบบ' });
+        res.status(401).json({ message: 'ไม่ได้เข้าสู่ระบบ' });
         return;
       }
       res.status(200).json({
-        ok: true,
         data: {
           user: req.user,
           redirect_to: authService.getRedirectPath(req.user)
@@ -100,7 +97,7 @@ module.exports = {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาด' });
+      res.status(500).json({ message: 'เกิดข้อผิดพลาด' });
     }
   },
 };
