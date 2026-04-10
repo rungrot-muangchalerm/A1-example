@@ -86,23 +86,43 @@ var loadIndexMenu = function() {
   });
 };
 
+// Show alert from query params (success/error)
+var showQueryAlert = function() {
+  var params = new URLSearchParams(window.location.search);
+  var success = params.get('success');
+  var error = params.get('error');
+  if (success) {
+    window.alert(success);
+    // Remove query param from URL without reloading
+    params.delete('success');
+    var newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+    window.history.replaceState({}, '', newUrl);
+  }
+  if (error) {
+    window.alert(error);
+    params.delete('error');
+    var newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+    window.history.replaceState({}, '', newUrl);
+  }
+};
+
 // Wait for AppShell to be ready
 if (window.AppShell) {
   loadIndexMenu();
+  showQueryAlert();
 } else {
   // If AppShell not ready yet, wait for it
   var checkInterval = setInterval(function() {
     if (window.AppShell) {
       clearInterval(checkInterval);
       loadIndexMenu();
+      showQueryAlert();
     }
   }, 50);
   // Timeout after 5 seconds
   setTimeout(function() {
     clearInterval(checkInterval);
-    if (!window.AppShell) {
-      // Run anyway with fallback
-      loadIndexMenu();
-    }
+    loadIndexMenu();
+    showQueryAlert();
   }, 5000);
 }
