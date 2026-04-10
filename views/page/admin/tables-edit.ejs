@@ -10,7 +10,50 @@
     <h1 class="h3 fw-bold mb-0">แก้ไขโต๊ะ</h1>
   </div>
 
-  <div id="admin-tables-edit-root" data-table-id="<%= tableId %>"></div>
+  <div id="admin-tables-edit-root" data-table-id="<%= tableId %>">
+    <template id="tables-edit-alert-template">
+      <div id="admin-tables-edit-alert" class="mb-3"></div>
+    </template>
+
+    <template id="tables-edit-form-template">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+          <div class="card shadow-sm">
+            <div class="card-body p-4">
+              <h2 class="h5 fw-bold mb-4">ข้อมูลโต๊ะ</h2>
+              
+              <form id="admin-tables-edit-form">
+                <input type="hidden" name="table_id">
+                
+                <div class="mb-3">
+                  <label class="form-label">หมายเลขโต๊ะ <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" name="table_number" required>
+                </div>
+                
+                <div class="mb-3">
+                  <label class="form-label">จำนวนที่นั่ง <span class="text-danger">*</span></label>
+                  <input type="number" class="form-control" name="seat_count" min="1" max="20" required>
+                </div>
+                
+                <div class="mb-4">
+                  <label class="form-label">สถานะ</label>
+                  <select class="form-select" name="is_active">
+                    <option value="1">ใช้งาน</option>
+                    <option value="0">ปิดใช้งาน</option>
+                  </select>
+                </div>
+                
+                <div class="d-flex gap-2">
+                  <a href="/admin/tables" class="btn btn-outline-secondary">ยกเลิก</a>
+                  <button type="submit" class="btn btn-primary flex-fill">บันทึกข้อมูล</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
 </div>
 
 <script src="/assets/js/pages/admin-tables-edit.js"></script>

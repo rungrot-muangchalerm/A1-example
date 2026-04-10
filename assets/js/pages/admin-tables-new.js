@@ -1,53 +1,26 @@
 var loadAdminTablesNew = function() {
-  var shell = window.AppShell;
   var root = document.getElementById('admin-tables-new-root');
   if (!root) return;
 
-  shell.setHtml(root, `
-    <div id="admin-tables-new-alert" class="mb-3"></div>
-    
-    <div class="row justify-content-center">
-      <div class="col-md-8 col-lg-6">
-        <div class="card shadow-sm">
-          <div class="card-body p-4">
-            <h2 class="h5 fw-bold mb-4">ข้อมูลโต๊ะ</h2>
-            
-            <form id="admin-tables-new-form">
-              <div class="mb-3">
-                <label class="form-label">หมายเลขโต๊ะ <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" name="table_number" placeholder="เช่น A1, 1, 01" required>
-              </div>
-              
-              <div class="mb-3">
-                <label class="form-label">จำนวนที่นั่ง <span class="text-danger">*</span></label>
-                <input type="number" class="form-control" name="seat_count" min="1" max="20" value="4" required>
-              </div>
-              
-              <div class="mb-4">
-                <label class="form-label">สถานะ</label>
-                <select class="form-select" name="is_active">
-                  <option value="1">ใช้งาน</option>
-                  <option value="0">ปิดใช้งาน</option>
-                </select>
-              </div>
-              
-              <div class="d-flex gap-2">
-                <a href="/admin/tables" class="btn btn-outline-secondary">ยกเลิก</a>
-                <button type="submit" class="btn btn-primary flex-fill">บันทึกโต๊ะ</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  `);
+  function cloneTemplate(templateId) {
+    var template = root.querySelector('#' + templateId);
+    if (!template) return null;
+    return template.content.cloneNode(true);
+  }
 
-  document.getElementById('admin-tables-new-form').addEventListener('submit', function (event) {
+  var alertFragment = cloneTemplate('tables-new-alert-template');
+  if (alertFragment) root.appendChild(alertFragment);
+
+  var formFragment = cloneTemplate('tables-new-form-template');
+  if (!formFragment) return;
+
+  var form = formFragment.querySelector('#admin-tables-new-form');
+
+  form.addEventListener('submit', function (event) {
     event.preventDefault();
-    var form = event.currentTarget;
     var submitBtn = form.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> กำลังบันทึก...';
+    submitBtn.textContent = 'กำลังบันทึก...';
 
     var formData = new FormData(form);
     var data = {
@@ -65,18 +38,28 @@ var loadAdminTablesNew = function() {
       return res.json();
     }).then(function (saveResult) {
       if (!saveResult.ok) {
-        var alertDiv = document.createElement('div');
-        alertDiv.className = 'alert alert-danger alert-dismissible fade show';
-        alertDiv.innerHTML = shell.escapeHtml(saveResult.message || 'บันทึกไม่สำเร็จ') + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
-        document.getElementById('admin-tables-new-alert').appendChild(alertDiv);
+        var alertDiv = document.getElementById('admin-tables-new-alert');
+        alertDiv.innerHTML = '';
+        var errorDiv = document.createElement('div');
+        errorDiv.className = 'alert alert-danger alert-dismissible fade show';
+        errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'btn-close';
+        closeBtn.setAttribute('data-bs-dismiss', 'alert');
+        errorDiv.appendChild(closeBtn);
+        alertDiv.appendChild(errorDiv);
+        
         submitBtn.disabled = false;
-        submitBtn.innerHTML = 'บันทึกโต๊ะ';
+        submitBtn.textContent = 'บันทึกโต๊ะ';
         return;
       }
 
       window.location.href = '/admin/tables?success=' + encodeURIComponent('เพิ่มโต๊ะสำเร็จ');
     });
   });
+
+  root.appendChild(formFragment);
 };
 
 loadAdminTablesNew();
