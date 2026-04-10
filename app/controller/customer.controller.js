@@ -1,11 +1,14 @@
 const customerService = require('../service/customer.service');
-const { sendResult } = require('../routes/api/api.helper');
 
 module.exports = {
   getMenu: async (req, res) => {
     try {
       const result = await customerService.getMenuPageData(req.user, req.query);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -16,7 +19,11 @@ module.exports = {
   getOrders: async (req, res) => {
     try {
       const result = await customerService.getHistoryData(req.user);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);

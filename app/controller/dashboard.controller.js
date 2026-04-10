@@ -1,11 +1,14 @@
 const dashboardService = require('../service/dashboard.service');
-const { sendResult } = require('../routes/api/api.helper');
 
 module.exports = {
   getDashboard: async (req, res) => {
     try {
       const result = await dashboardService.getDashboardData(req.user);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);

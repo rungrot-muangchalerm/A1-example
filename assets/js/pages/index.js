@@ -1,4 +1,4 @@
-var loadIndexMenu = function() {
+var loadIndexMenu = function () {
   var shell = window.AppShell || {};
   var root = document.getElementById('index-menu-root');
   if (!root) return;
@@ -34,9 +34,9 @@ var loadIndexMenu = function() {
 
   fetch('/api/menu', {
     method: 'GET',
-  }).then(function(res) {
+  }).then(function (res) {
     return res.json();
-  }).then(function(result) {
+  }).then(function (result) {
     clearContent();
 
     if (!result.ok) {
@@ -62,7 +62,7 @@ var loadIndexMenu = function() {
       return;
     }
 
-    displayItems.forEach(function(item) {
+    displayItems.forEach(function (item) {
       var itemFragment = cloneTemplate('menu-item-template');
       if (!itemFragment) return;
 
@@ -103,7 +103,7 @@ var loadIndexMenu = function() {
 };
 
 // Show alert from query params (success/error)
-var showQueryAlert = function() {
+var showQueryAlert = function () {
   var params = new URLSearchParams(window.location.search);
   var success = params.get('success');
   var error = params.get('error');
@@ -126,14 +126,14 @@ if (window.AppShell) {
   loadIndexMenu();
   showQueryAlert();
 } else {
-  var checkInterval = setInterval(function() {
+  var checkInterval = setInterval(function () {
     if (window.AppShell) {
       clearInterval(checkInterval);
       loadIndexMenu();
       showQueryAlert();
     }
   }, 50);
-  setTimeout(function() {
+  setTimeout(function () {
     clearInterval(checkInterval);
     loadIndexMenu();
     showQueryAlert();

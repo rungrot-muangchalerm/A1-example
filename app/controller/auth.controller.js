@@ -1,6 +1,5 @@
 const authService = require('../service/auth.service');
 const jwtMiddleware = require('../middleware/jwt.middleware');
-const { sendResult } = require('../routes/api/api.helper');
 
 module.exports = {
   // Unified login - backend ตัดสินใจทั้งหมด

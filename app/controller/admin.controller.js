@@ -1,11 +1,14 @@
 const adminService = require('../service/admin.service');
-const { sendResult } = require('../routes/api/api.helper');
 
 module.exports = {
   getUsers: async (req, res) => {
     try {
       const result = await adminService.getUsersData();
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -23,7 +26,11 @@ module.exports = {
         displayName: req.body.display_name,
         phone: req.body.phone,
       });
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -34,7 +41,11 @@ module.exports = {
   deactivateUser: async (req, res) => {
     try {
       const result = await adminService.deactivateUser(req.body.user_id);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -45,7 +56,11 @@ module.exports = {
   getCategories: async (req, res) => {
     try {
       const result = await adminService.getCategoriesData();
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -61,7 +76,11 @@ module.exports = {
         displayOrder: req.body.display_order,
         isActive: req.body.is_active,
       });
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -72,7 +91,11 @@ module.exports = {
   deactivateCategory: async (req, res) => {
     try {
       const result = await adminService.deactivateCategory(req.body.category_id);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -83,7 +106,11 @@ module.exports = {
   getMenu: async (req, res) => {
     try {
       const result = await adminService.getMenuData();
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -105,7 +132,11 @@ module.exports = {
         },
         req.file
       );
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -116,7 +147,11 @@ module.exports = {
   deactivateMenuItem: async (req, res) => {
     try {
       const result = await adminService.deactivateMenuItem(req.body.menu_item_id);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -127,7 +162,11 @@ module.exports = {
   getTables: async (req, res) => {
     try {
       const result = await adminService.getTablesData();
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -144,7 +183,11 @@ module.exports = {
         tableCode: req.body.table_code,
         isActive: req.body.is_active,
       });
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -155,7 +198,11 @@ module.exports = {
   deactivateTable: async (req, res) => {
     try {
       const result = await adminService.deactivateTable(req.body.table_id);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);

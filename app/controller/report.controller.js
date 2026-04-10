@@ -1,5 +1,4 @@
 const reportService = require('../service/report.service');
-const { sendResult } = require('../routes/api/api.helper');
 
 module.exports = {
   getReports: async (req, res) => {
@@ -8,7 +7,11 @@ module.exports = {
         dateFrom: req.query.date_from,
         dateTo: req.query.date_to,
       });
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);

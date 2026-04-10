@@ -1,5 +1,4 @@
 const orderService = require('../service/order.service');
-const { sendResult } = require('../routes/api/api.helper');
 
 module.exports = {
   getOrders: async (req, res) => {
@@ -13,7 +12,11 @@ module.exports = {
         dateFrom: req.query.date_from,
         dateTo: req.query.date_to,
       });
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -24,7 +27,11 @@ module.exports = {
   getFormData: async (req, res) => {
     try {
       const result = await orderService.getCreateOrderData();
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -35,7 +42,11 @@ module.exports = {
   createOrder: async (req, res) => {
     try {
       const result = await orderService.createOrder(req.user, req.body);
-      sendResult(res, result, 201);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(201).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -46,7 +57,11 @@ module.exports = {
   getOrderDetail: async (req, res) => {
     try {
       const result = await orderService.getOrderDetail(req.params.orderId, req.user);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -57,7 +72,11 @@ module.exports = {
   addItem: async (req, res) => {
     try {
       const result = await orderService.addItem(req.user, req.params.orderId, req.body);
-      sendResult(res, result, 201);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(201).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -68,7 +87,11 @@ module.exports = {
   updateItem: async (req, res) => {
     try {
       const result = await orderService.updateItem(req.user, req.params.orderId, req.params.itemId, req.body);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -79,7 +102,11 @@ module.exports = {
   cancelItem: async (req, res) => {
     try {
       const result = await orderService.cancelItem(req.user, req.params.orderId, req.params.itemId, req.body);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -90,7 +117,11 @@ module.exports = {
   submitToKitchen: async (req, res) => {
     try {
       const result = await orderService.submitToKitchen(req.user, req.params.orderId);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -101,7 +132,11 @@ module.exports = {
   updateDiscount: async (req, res) => {
     try {
       const result = await orderService.updateDiscount(req.user, req.params.orderId, req.body);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -112,7 +147,11 @@ module.exports = {
   recordPayment: async (req, res) => {
     try {
       const result = await orderService.recordPayment(req.user, req.params.orderId, req.body);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
@@ -123,7 +162,11 @@ module.exports = {
   closeOrder: async (req, res) => {
     try {
       const result = await orderService.closeOrder(req.user, req.params.orderId);
-      sendResult(res, result);
+      if (!result.ok) {
+        res.status(400).json({ ok: false, message: result.message });
+        return;
+      }
+      res.status(200).json({ ok: true, data: result.data });
       return;
     } catch (error) {
       console.error(error);
