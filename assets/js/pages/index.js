@@ -8,22 +8,25 @@ var loadIndexMenu = function() {
   var orderLink = isLoggedIn ? '/customer/menu' : '/login';
   var orderText = isLoggedIn ? 'สั่งเลย' : 'เข้าสู่ระบบ';
 
-  // Helper to clone template
+  // Helper to clone template (search from root container)
   function cloneTemplate(templateId) {
-    var template = document.getElementById(templateId);
+    var template = root.querySelector('#' + templateId);
     if (!template) return null;
     return template.content.cloneNode(true);
   }
 
-  // Helper to clear root
-  function clearRoot() {
-    while (root.firstChild) {
-      root.removeChild(root.firstChild);
+  // Helper to clear rendered content (keep templates)
+  function clearContent() {
+    var children = root.children;
+    for (var i = children.length - 1; i >= 0; i--) {
+      if (children[i].tagName !== 'TEMPLATE') {
+        root.removeChild(children[i]);
+      }
     }
   }
 
   // Show loading state
-  clearRoot();
+  clearContent();
   var loadingFragment = cloneTemplate('menu-loading-template');
   if (loadingFragment) {
     root.appendChild(loadingFragment);
@@ -34,7 +37,7 @@ var loadIndexMenu = function() {
   }).then(function(res) {
     return res.json();
   }).then(function(result) {
-    clearRoot();
+    clearContent();
 
     if (!result.ok) {
       var errorFragment = cloneTemplate('menu-error-template');
@@ -64,7 +67,6 @@ var loadIndexMenu = function() {
       if (!itemFragment) return;
 
       // Set image
-      var imgContainer = itemFragment.querySelector('.menu-image-container');
       var iconSpan = itemFragment.querySelector('.menu-icon');
       var img = itemFragment.querySelector('.menu-image');
       if (item.image_path) {
