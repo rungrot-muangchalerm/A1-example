@@ -1,65 +1,42 @@
+// Controller นี้สอนการใช้ Express Response
+// res.status(code) - กำหนด HTTP status code
+// res.send(data) - ส่งข้อมูลกลับไปหา client
+
 const adminData = require('../data/admin.data');
 const orderData = require('../data/order.data');
 
-function groupMenuItems(menuItems) {
-  const map = new Map();
-  menuItems.forEach((item) => {
-    if (!map.has(item.category_name)) {
-      map.set(item.category_name, []);
-    }
-    map.get(item.category_name).push(item);
-  });
-  return Array.from(map.entries()).map(([categoryName, items]) => ({
-    categoryName,
-    items,
-  }));
-}
-
 module.exports = {
+  // Health check - ตรวจสอบว่า server ทำงานปกติ
   health: async (req, res) => {
     try {
-      res.json({ status: 'ok', timestamp: new Date().toISOString() });
-      return;
+      // HTTP 200 = OK (ทำงานสำเร็จ)
+      res.status(200);
+      res.send('OK');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดสถานะระบบไม่สำเร็จ' });
-      return;
+      // HTTP 500 = Internal Server Error (server มีปัญหา)
+      res.status(500);
+      res.send('Error: โหลดสถานะระบบไม่สำเร็จ');
     }
   },
 
+  // ดึงข้อมูลเมนูอาหาร
   getMenu: async (req, res) => {
     try {
       const user = req.user || null;
-      const tableCode = req.query.table_code || null;
-
-      // Base data - everyone can access
-      const [menuItems, tables] = await Promise.all([
-        adminData.listAvailableMenuItems(),
-        adminData.listActiveTables(),
-      ]);
-
-      const data = {
-        menuItems,
-        groupedMenu: groupMenuItems(menuItems),
-        tables,
-      };
-
-      // Extra data for logged in users
-      if (user) {
-        const [orders, preselectedTable] = await Promise.all([
-          orderData.listCustomerOrders(user.id),
-          tableCode ? adminData.getTableByCode(tableCode) : null,
-        ]);
-        data.orders = orders;
-        data.preselectedTable = preselectedTable;
-      }
-
-      res.json({ ok: true, data });
-      return;
+      
+      // ดึงข้อมูลเมนูจาก database
+      const menuItems = await adminData.listAvailableMenuItems();
+      
+      // HTTP 200 = OK
+      res.status(200);
+      // ส่งข้อมูลกลับเป็น plain text ง่ายๆ
+      res.send('Found ' + menuItems.length + ' menu items');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดเมนูไม่สำเร็จ' });
-      return;
+      // HTTP 500 = Server Error
+      res.status(500);
+      res.send('Error: โหลดเมนูไม่สำเร็จ');
     }
   },
 };

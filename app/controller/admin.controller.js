@@ -1,3 +1,9 @@
+// Admin Controller
+// สอนการใช้ HTTP Status Code:
+// 200 = OK (สำเร็จ)
+// 400 = Bad Request (ข้อมูลไม่ถูกต้อง)
+// 500 = Server Error (ระบบมีปัญหา)
+
 const adminService = require('../service/admin.service');
 
 module.exports = {
@@ -5,17 +11,22 @@ module.exports = {
     try {
       const result = await adminService.getUsersData();
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        // 400 = ข้อมูลที่ส่งมาไม่ถูกต้อง
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      // 200 = สำเร็จ
+      res.status(200);
+      res.send('Users: ' + JSON.stringify(result.data));
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดข้อมูลผู้ใช้ไม่สำเร็จ' });
-      return;
+      // 500 = ระบบผิดพลาด
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   saveUser: async (req, res) => {
     try {
       const result = await adminService.saveUser({
@@ -27,47 +38,53 @@ module.exports = {
         phone: req.body.phone,
       });
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Saved user: ' + result.data.id);
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'บันทึกข้อมูลผู้ใช้ไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   deactivateUser: async (req, res) => {
     try {
       const result = await adminService.deactivateUser(req.body.user_id);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('User deactivated');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ปิดใช้งานผู้ใช้ไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   getCategories: async (req, res) => {
     try {
       const result = await adminService.getCategoriesData();
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Categories: ' + JSON.stringify(result.data));
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดหมวดหมู่ไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   saveCategory: async (req, res) => {
     try {
       const result = await adminService.saveCategory({
@@ -77,47 +94,53 @@ module.exports = {
         isActive: req.body.is_active,
       });
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Saved category');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'บันทึกหมวดหมู่ไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   deactivateCategory: async (req, res) => {
     try {
       const result = await adminService.deactivateCategory(req.body.category_id);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Category deactivated');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ปิดใช้งานหมวดหมู่ไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   getMenu: async (req, res) => {
     try {
       const result = await adminService.getMenuData();
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Menu: ' + JSON.stringify(result.data));
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดเมนูไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   saveMenuItem: async (req, res) => {
     try {
       const result = await adminService.saveMenuItem(
@@ -133,47 +156,53 @@ module.exports = {
         req.file
       );
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Saved menu item');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'บันทึกข้อมูลเมนูไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   deactivateMenuItem: async (req, res) => {
     try {
       const result = await adminService.deactivateMenuItem(req.body.menu_item_id);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Menu item deactivated');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ปิดใช้งานเมนูไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   getTables: async (req, res) => {
     try {
       const result = await adminService.getTablesData();
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Tables: ' + JSON.stringify(result.data));
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'โหลดข้อมูลโต๊ะไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   saveTable: async (req, res) => {
     try {
       const result = await adminService.saveTable({
@@ -184,30 +213,33 @@ module.exports = {
         isActive: req.body.is_active,
       });
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Saved table');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'บันทึกข้อมูลโต๊ะไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
+
   deactivateTable: async (req, res) => {
     try {
       const result = await adminService.deactivateTable(req.body.table_id);
       if (!result.ok) {
-        res.status(400).json({ ok: false, message: result.message });
+        res.status(400);
+        res.send('Error: ' + result.message);
         return;
       }
-      res.status(200).json({ ok: true, data: result.data });
-      return;
+      res.status(200);
+      res.send('Table deactivated');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'ปิดใช้งานโต๊ะไม่สำเร็จ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
 };

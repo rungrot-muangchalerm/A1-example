@@ -1,8 +1,14 @@
+// Auth Controller
+// สอน HTTP Status Code สำหรับ Authentication:
+// 200 = OK (สำเร็จ)
+// 201 = Created (สร้างสำเร็จ)
+// 401 = Unauthorized (เข้าสู่ระบบไม่สำเร็จ)
+// 500 = Server Error
+
 const authService = require('../service/auth.service');
 const jwtMiddleware = require('../middleware/jwt.middleware');
 
 module.exports = {
-  // Unified login - backend ตัดสินใจทั้งหมด
   login: async (req, res) => {
     try {
       const result = await authService.login({
@@ -17,33 +23,22 @@ module.exports = {
         // Backend ตัดสินใจ redirect path ตาม role
         const redirectPath = authService.getRedirectPath(result.data);
 
-        res.json({
-          ok: true,
-          message: 'เข้าสู่ระบบสำเร็จ',
-          data: {
-            user: {
-              id: result.data.id,
-              username: result.data.username,
-              display_name: result.data.display_name,
-              role: result.data.role,
-            },
-            redirect_to: redirectPath
-          }
-        });
+        // HTTP 200 = OK
+        res.status(200);
+        res.send('Login success. Redirect to: ' + redirectPath);
         return;
       }
 
-      // Login failed
-      res.status(401).json({ ok: false, message: result.message });
-      return;
+      // HTTP 401 = Unauthorized (login ผิด)
+      res.status(401);
+      res.send('Login failed: ' + result.message);
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
 
-  // Register
   register: async (req, res) => {
     try {
       const result = await authService.register({
@@ -57,67 +52,53 @@ module.exports = {
 
       if (result.ok) {
         jwtMiddleware.setTokenCookie(res, result.data);
-
         const redirectPath = authService.getRedirectPath(result.data);
 
-        res.status(201).json({
-          ok: true,
-          message: 'สมัครสมาชิกสำเร็จ',
-          data: {
-            user: {
-              id: result.data.id,
-              username: result.data.username,
-              display_name: result.data.display_name,
-              role: result.data.role,
-            },
-            redirect_to: redirectPath
-          }
-        });
+        // HTTP 201 = Created (สร้างข้อมูลสำเร็จ)
+        res.status(201);
+        res.send('Register success. Redirect to: ' + redirectPath);
         return;
       }
 
-      res.status(400).json({ ok: false, message: result.message });
-      return;
+      // HTTP 400 = Bad Request (ข้อมูลไม่ถูกต้อง)
+      res.status(400);
+      res.send('Register failed: ' + result.message);
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาดในการสมัครสมาชิก' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
 
-  // Logout
   logout: async (req, res) => {
     try {
       jwtMiddleware.revoke(req, res, () => { });
       jwtMiddleware.clearTokenCookie(res);
-      res.json({ ok: true, message: 'ออกจากระบบเรียบร้อยแล้ว' });
-      return;
+      
+      res.status(200);
+      res.send('Logout success');
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาดในการออกจากระบบ' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
 
-  // Get current user info
   me: async (req, res) => {
     try {
       if (!req.user) {
-        res.status(401).json({ ok: false, message: 'ไม่ได้เข้าสู่ระบบ' });
+        // HTTP 401 = Unauthorized (ไม่ได้ login)
+        res.status(401);
+        res.send('Not logged in');
         return;
       }
-      res.json({
-        ok: true,
-        data: {
-          user: req.user,
-          redirect_to: authService.getRedirectPath(req.user)
-        }
-      });
-      return;
+      
+      res.status(200);
+      res.send('User: ' + req.user.username);
     } catch (error) {
       console.error(error);
-      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาด' });
-      return;
+      res.status(500);
+      res.send('Server Error');
     }
   },
 };
