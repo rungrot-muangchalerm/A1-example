@@ -3,7 +3,7 @@ const router = express.Router();
 const apiController = require('../../controller/api.controller');
 
 router.get('/health', apiController.health);
-router.get('/public/menu', apiController.getPublicMenu);
+router.get('/menu', apiController.getMenu);
 
 router.use('/auth', require('./auth.routes'));
 router.use('/dashboard', require('./dashboard.routes'));

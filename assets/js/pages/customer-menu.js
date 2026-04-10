@@ -18,7 +18,7 @@ var loadCustomerMenu = function() {
     </div>
   `);
 
-  fetch('/api/customer/menu' + (queryString ? '?' + queryString : ''), {
+  fetch('/api/menu' + (queryString ? '?' + queryString : ''), {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {

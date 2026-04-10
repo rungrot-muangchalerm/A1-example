@@ -1,14 +1,14 @@
-var loadIndexMenu = function() {
+var loadIndexMenu = function () {
   var shell = window.AppShell || {};
   var root = document.getElementById('index-menu-root');
   if (!root) return;
-  
+
   // Helper functions fallback
   function escapeHtml(value) {
     if (shell.escapeHtml) return shell.escapeHtml(value);
     return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  
+
   function formatMoney(value) {
     if (shell.formatMoney) return shell.formatMoney(value);
     var num = Number(value || 0);
@@ -29,11 +29,11 @@ var loadIndexMenu = function() {
     </div>
   `;
 
-  fetch('/api/public/menu', {
+  fetch('/api/menu', {
     method: 'GET',
-  }).then(function(res) {
+  }).then(function (res) {
     return res.json();
-  }).then(function(result) {
+  }).then(function (result) {
     if (!result.ok) {
       root.innerHTML = `
         <div class="col-12">
@@ -46,7 +46,7 @@ var loadIndexMenu = function() {
     }
 
     var menuItems = result.data?.menuItems || [];
-    
+
     // Take only first 4 items for display
     var displayItems = menuItems.slice(0, 4);
 
@@ -61,11 +61,11 @@ var loadIndexMenu = function() {
       return;
     }
 
-    root.innerHTML = displayItems.map(function(item) {
-      var imageHtml = item.image_path 
+    root.innerHTML = displayItems.map(function (item) {
+      var imageHtml = item.image_path
         ? `<img src="${escapeHtml(item.image_path)}" alt="" style="height: 180px; object-fit: cover;" class="card-img-top">`
         : `<div class="bg-light d-flex align-items-center justify-content-center" style="height: 180px;"><span class="display-4">&#127860;</span></div>`;
-      
+
       return `
         <div class="col-md-6 col-lg-3">
           <div class="card h-100 shadow-sm">
@@ -87,7 +87,7 @@ var loadIndexMenu = function() {
 };
 
 // Show alert from query params (success/error)
-var showQueryAlert = function() {
+var showQueryAlert = function () {
   var params = new URLSearchParams(window.location.search);
   var success = params.get('success');
   var error = params.get('error');
@@ -112,7 +112,7 @@ if (window.AppShell) {
   showQueryAlert();
 } else {
   // If AppShell not ready yet, wait for it
-  var checkInterval = setInterval(function() {
+  var checkInterval = setInterval(function () {
     if (window.AppShell) {
       clearInterval(checkInterval);
       loadIndexMenu();
@@ -120,7 +120,7 @@ if (window.AppShell) {
     }
   }, 50);
   // Timeout after 5 seconds
-  setTimeout(function() {
+  setTimeout(function () {
     clearInterval(checkInterval);
     loadIndexMenu();
     showQueryAlert();
