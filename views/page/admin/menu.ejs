@@ -5,6 +5,98 @@
       <i class="fas fa-plus me-1"></i>เพิ่มเมนูใหม่
     </a>
   </div>
+
+  <!-- Template: Loading -->
+  <template id="menu-loading-template">
+    <div class="d-flex justify-content-center py-5">
+      <div class="text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">กำลังโหลด...</span>
+        </div>
+        <p class="mt-3 text-muted">กำลังโหลดข้อมูลเมนู...</p>
+      </div>
+    </div>
+  </template>
+
+  <!-- Template: Error -->
+  <template id="menu-error-template">
+    <div class="alert alert-danger" role="alert">
+      <span class="message"></span>
+    </div>
+  </template>
+
+  <!-- Template: Empty -->
+  <template id="menu-empty-template">
+    <div class="card shadow-sm">
+      <div class="card-body text-center py-5">
+        <div class="display-4 mb-3">&#127860;</div>
+        <h5 class="text-muted">ยังไม่มีเมนูในระบบ</h5>
+      </div>
+    </div>
+  </template>
+
+  <!-- Template: Table Container -->
+  <template id="menu-table-template">
+    <div id="admin-menu-alert" class="mb-3"></div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 fw-bold mb-3">รายการเมนูทั้งหมด</h2>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>รูป</th>
+                <th>ชื่อเมนู</th>
+                <th>หมวดหมู่</th>
+                <th>ราคา</th>
+                <th>สถานะ</th>
+                <th style="width: 120px;">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody class="menu-tbody">
+              <!-- Menu rows will be inserted here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Template: Menu Row -->
+  <template id="menu-row-template">
+    <tr>
+      <td>
+        <div class="menu-image-wrapper" style="width: 60px; height: 60px;">
+          <img class="menu-img" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; display: none;" alt="">
+          <div class="menu-no-image bg-light d-flex align-items-center justify-content-center text-muted small" style="width: 60px; height: 60px; border-radius: 8px;">ไม่มีรูป</div>
+        </div>
+      </td>
+      <td>
+        <div class="fw-semibold menu-name"></div>
+        <div class="small text-muted menu-description"></div>
+      </td>
+      <td>
+        <span class="badge bg-secondary menu-category"></span>
+      </td>
+      <td>
+        <span class="fw-bold text-primary menu-price"></span>
+      </td>
+      <td>
+        <div class="mb-1">
+          <span class="badge menu-available-badge"></span>
+        </div>
+        <div>
+          <span class="badge menu-active-badge"></span>
+        </div>
+      </td>
+      <td>
+        <div class="d-flex gap-2">
+          <a href="#" class="btn btn-sm btn-outline-primary menu-edit-link">แก้ไข</a>
+          <button class="btn btn-sm btn-outline-danger menu-deactivate-btn" style="display: none;">ปิด</button>
+        </div>
+      </td>
+    </tr>
+  </template>
 </div>
 
 <script src="/assets/js/pages/admin-menu.js"></script>

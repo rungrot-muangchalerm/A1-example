@@ -3,16 +3,29 @@ var loadAdminCategories = function() {
   var root = document.getElementById('admin-categories-root');
   if (!root) return;
 
-  shell.setHtml(root, `
-    <div class="d-flex justify-content-center py-5">
-      <div class="text-center">
-        <div class="spinner-border text-primary" role="status">
-          <span class="visually-hidden">กำลังโหลด...</span>
-        </div>
-        <p class="mt-3 text-muted">กำลังโหลดข้อมูลหมวดหมู่...</p>
-      </div>
-    </div>
-  `);
+  // Helper to clone template from root
+  function cloneTemplate(templateId) {
+    var template = root.querySelector('#' + templateId);
+    if (!template) return null;
+    return template.content.cloneNode(true);
+  }
+
+  // Helper to clear rendered content (keep templates)
+  function clearContent() {
+    var children = root.children;
+    for (var i = children.length - 1; i >= 0; i--) {
+      if (children[i].tagName !== 'TEMPLATE') {
+        root.removeChild(children[i]);
+      }
+    }
+  }
+
+  // Show loading
+  clearContent();
+  var loadingFragment = cloneTemplate('categories-loading-template');
+  if (loadingFragment) {
+    root.appendChild(loadingFragment);
+  }
 
   fetch('/api/admin/categories', {
     credentials: 'include',
@@ -20,93 +33,88 @@ var loadAdminCategories = function() {
   }).then(function (res) {
     return res.json();
   }).then(function (result) {
+    clearContent();
+
     if (!result.ok) {
-      shell.setHtml(root, `
-        <div class="alert alert-danger" role="alert">
-          ${shell.escapeHtml(result.message || 'โหลดข้อมูลหมวดหมู่ไม่สำเร็จ')}
-        </div>
-      `);
+      var errorFragment = cloneTemplate('categories-error-template');
+      if (errorFragment) {
+        var msgEl = errorFragment.querySelector('.message');
+        if (msgEl) msgEl.textContent = result.message || 'โหลดข้อมูลหมวดหมู่ไม่สำเร็จ';
+        root.appendChild(errorFragment);
+      }
       return;
     }
 
     var categories = result.data?.categories || [];
 
-    shell.setHtml(root, `
-      <div id="admin-categories-alert" class="mb-3"></div>
-      
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h2 class="h5 fw-bold mb-3">รายการหมวดหมู่</h2>
-          <div class="table-responsive">
-            <table class="table table-hover align-middle">
-              <thead class="table-light">
-                <tr>
-                  <th>ชื่อหมวดหมู่</th>
-                  <th>ลำดับ</th>
-                  <th>สถานะ</th>
-                  <th style="width: 120px;">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${categories.length ? categories.map(function (category) {
-                  return `
-                    <tr>
-                      <td>
-                        <div class="fw-semibold">${shell.escapeHtml(category.name)}</div>
-                      </td>
-                      <td>${shell.escapeHtml(category.sort_order)}</td>
-                      <td>
-                        <span class="badge ${category.is_active ? 'bg-success' : 'bg-danger'}">
-                          ${category.is_active ? 'ใช้งาน' : 'ปิดใช้งาน'}
-                        </span>
-                      </td>
-                      <td>
-                        <div class="d-flex gap-2">
-                          <a href="/admin/categories/${category.id}/edit" class="btn btn-sm btn-outline-primary">แก้ไข</a>
-                          ${category.is_active ? `
-                            <button class="btn btn-sm btn-outline-danger js-category-deactivate" type="button" data-category-id="${category.id}">
-                              ปิด
-                            </button>
-                          ` : ''}
-                        </div>
-                      </td>
-                    </tr>
-                  `;
-                }).join('') : `
-                  <tr>
-                    <td colspan="4" class="text-center text-muted py-4">ยังไม่มีหมวดหมู่ในระบบ</td>
-                  </tr>
-                `}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    `);
-
-    // Bind deactivate buttons
-    var deactivateButtons = root.querySelectorAll('.js-category-deactivate');
-    for (var i = 0; i < deactivateButtons.length; i++) {
-      deactivateButtons[i].addEventListener('click', function () {
-        var categoryId = this.getAttribute('data-category-id');
-        if (!confirm('ต้องการปิดใช้งานหมวดหมู่นี้?')) return;
-        
-        fetch('/api/admin/categories/deactivate', {
-          credentials: 'include',
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ category_id: categoryId }),
-        }).then(function (res) {
-          return res.json();
-        }).then(function (saveResult) {
-          if (!saveResult.ok) {
-            alert(saveResult.message || 'ปิดใช้งานหมวดหมู่ไม่สำเร็จ');
-            return;
-          }
-          window.location.reload();
-        });
-      });
+    if (categories.length === 0) {
+      var emptyFragment = cloneTemplate('categories-empty-template');
+      if (emptyFragment) {
+        root.appendChild(emptyFragment);
+      }
+      return;
     }
+
+    // Build table
+    var tableFragment = cloneTemplate('categories-table-template');
+    if (!tableFragment) return;
+
+    var tbody = tableFragment.querySelector('.categories-tbody');
+    if (!tbody) return;
+
+    categories.forEach(function (category) {
+      var rowFragment = cloneTemplate('category-row-template');
+      if (!rowFragment) return;
+
+      // Set name
+      var nameEl = rowFragment.querySelector('.category-name');
+      if (nameEl) nameEl.textContent = category.name || '';
+
+      // Set sort order
+      var sortEl = rowFragment.querySelector('.category-sort-order');
+      if (sortEl) sortEl.textContent = category.sort_order || 0;
+
+      // Set status
+      var statusEl = rowFragment.querySelector('.category-status-badge');
+      if (statusEl) {
+        statusEl.textContent = category.is_active ? 'ใช้งาน' : 'ปิดใช้งาน';
+        statusEl.classList.add(category.is_active ? 'bg-success' : 'bg-danger');
+      }
+
+      // Set edit link
+      var editLink = rowFragment.querySelector('.category-edit-link');
+      if (editLink) {
+        editLink.href = '/admin/categories/' + category.id + '/edit';
+      }
+
+      // Set deactivate button
+      var deactivateBtn = rowFragment.querySelector('.category-deactivate-btn');
+      if (deactivateBtn && category.is_active) {
+        deactivateBtn.style.display = 'inline-block';
+        deactivateBtn.addEventListener('click', function () {
+          if (!confirm('ต้องการปิดใช้งานหมวดหมู่นี้?')) return;
+          
+          fetch('/api/admin/categories/deactivate', {
+            credentials: 'include',
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category_id: category.id }),
+          }).then(function (res) {
+            return res.json();
+          }).then(function (saveResult) {
+            if (!saveResult.ok) {
+              alert(saveResult.message || 'ปิดใช้งานหมวดหมู่ไม่สำเร็จ');
+              return;
+            }
+            window.location.reload();
+          });
+        });
+      }
+
+      tbody.appendChild(rowFragment);
+    });
+
+    root.appendChild(tableFragment);
   });
 };
 

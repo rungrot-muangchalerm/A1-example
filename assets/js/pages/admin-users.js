@@ -3,16 +3,29 @@ var loadAdminUsers = function() {
   var root = document.getElementById('admin-users-root');
   if (!root) return;
 
-  shell.setHtml(root, `
-    <div class="d-flex justify-content-center py-5">
-      <div class="text-center">
-        <div class="spinner-border text-primary" role="status">
-          <span class="visually-hidden">กำลังโหลด...</span>
-        </div>
-        <p class="mt-3 text-muted">กำลังโหลดข้อมูลผู้ใช้...</p>
-      </div>
-    </div>
-  `);
+  // Helper to clone template from root
+  function cloneTemplate(templateId) {
+    var template = root.querySelector('#' + templateId);
+    if (!template) return null;
+    return template.content.cloneNode(true);
+  }
+
+  // Helper to clear rendered content (keep templates)
+  function clearContent() {
+    var children = root.children;
+    for (var i = children.length - 1; i >= 0; i--) {
+      if (children[i].tagName !== 'TEMPLATE') {
+        root.removeChild(children[i]);
+      }
+    }
+  }
+
+  // Show loading
+  clearContent();
+  var loadingFragment = cloneTemplate('users-loading-template');
+  if (loadingFragment) {
+    root.appendChild(loadingFragment);
+  }
 
   fetch('/api/admin/users', {
     credentials: 'include',
@@ -20,96 +33,92 @@ var loadAdminUsers = function() {
   }).then(function (res) {
     return res.json();
   }).then(function (result) {
+    clearContent();
+
     if (!result.ok) {
-      shell.setHtml(root, `
-        <div class="alert alert-danger" role="alert">
-          ${shell.escapeHtml(result.message || 'โหลดข้อมูลผู้ใช้ไม่สำเร็จ')}
-        </div>
-      `);
+      var errorFragment = cloneTemplate('users-error-template');
+      if (errorFragment) {
+        var msgEl = errorFragment.querySelector('.message');
+        if (msgEl) msgEl.textContent = result.message || 'โหลดข้อมูลผู้ใช้ไม่สำเร็จ';
+        root.appendChild(errorFragment);
+      }
       return;
     }
 
     var users = result.data?.users || [];
 
-    shell.setHtml(root, `
-      <div id="admin-users-alert" class="mb-3"></div>
-      
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h2 class="h5 fw-bold mb-3">รายการผู้ใช้งาน</h2>
-          <div class="table-responsive">
-            <table class="table table-hover align-middle">
-              <thead class="table-light">
-                <tr>
-                  <th>ชื่อผู้ใช้</th>
-                  <th>บทบาท</th>
-                  <th>สถานะ</th>
-                  <th style="width: 120px;">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${users.length ? users.map(function (user) {
-                  return `
-                    <tr>
-                      <td>
-                        <div class="fw-semibold">${shell.escapeHtml(user.display_name)}</div>
-                        <div class="small text-muted">${shell.escapeHtml(user.username)}</div>
-                      </td>
-                      <td>
-                        <span class="badge bg-secondary">${shell.escapeHtml(user.role_display_name)}</span>
-                      </td>
-                      <td>
-                        <span class="badge ${user.is_active ? 'bg-success' : 'bg-danger'}">
-                          ${user.is_active ? 'ใช้งาน' : 'ปิดใช้งาน'}
-                        </span>
-                      </td>
-                      <td>
-                        <div class="d-flex gap-2">
-                          <a href="/admin/users/${user.id}/edit" class="btn btn-sm btn-outline-primary">แก้ไข</a>
-                          ${user.is_active ? `
-                            <button class="btn btn-sm btn-outline-danger js-user-deactivate" type="button" data-user-id="${user.id}">
-                              ปิด
-                            </button>
-                          ` : ''}
-                        </div>
-                      </td>
-                    </tr>
-                  `;
-                }).join('') : `
-                  <tr>
-                    <td colspan="4" class="text-center text-muted py-4">ยังไม่มีผู้ใช้ในระบบ</td>
-                  </tr>
-                `}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    `);
-
-    // Bind deactivate buttons
-    var deactivateButtons = root.querySelectorAll('.js-user-deactivate');
-    for (var i = 0; i < deactivateButtons.length; i++) {
-      deactivateButtons[i].addEventListener('click', function () {
-        var userId = this.getAttribute('data-user-id');
-        if (!confirm('ต้องการปิดใช้งานผู้ใช้นี้?')) return;
-        
-        fetch('/api/admin/users/deactivate', {
-          credentials: 'include',
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user_id: userId }),
-        }).then(function (res) {
-          return res.json();
-        }).then(function (saveResult) {
-          if (!saveResult.ok) {
-            alert(saveResult.message || 'ปิดใช้งานผู้ใช้ไม่สำเร็จ');
-            return;
-          }
-          window.location.reload();
-        });
-      });
+    if (users.length === 0) {
+      var emptyFragment = cloneTemplate('users-empty-template');
+      if (emptyFragment) {
+        root.appendChild(emptyFragment);
+      }
+      return;
     }
+
+    // Build table
+    var tableFragment = cloneTemplate('users-table-template');
+    if (!tableFragment) return;
+
+    var tbody = tableFragment.querySelector('.users-tbody');
+    if (!tbody) return;
+
+    users.forEach(function (user) {
+      var rowFragment = cloneTemplate('user-row-template');
+      if (!rowFragment) return;
+
+      // Set display name and username
+      var displayNameEl = rowFragment.querySelector('.user-display-name');
+      if (displayNameEl) displayNameEl.textContent = user.display_name || '';
+
+      var usernameEl = rowFragment.querySelector('.user-username');
+      if (usernameEl) usernameEl.textContent = user.username || '';
+
+      // Set role
+      var roleEl = rowFragment.querySelector('.user-role');
+      if (roleEl) roleEl.textContent = user.role_display_name || user.role || '';
+
+      // Set status
+      var statusEl = rowFragment.querySelector('.user-status-badge');
+      if (statusEl) {
+        statusEl.textContent = user.is_active ? 'ใช้งาน' : 'ปิดใช้งาน';
+        statusEl.classList.add(user.is_active ? 'bg-success' : 'bg-danger');
+      }
+
+      // Set edit link
+      var editLink = rowFragment.querySelector('.user-edit-link');
+      if (editLink) {
+        editLink.href = '/admin/users/' + user.id + '/edit';
+      }
+
+      // Set deactivate button
+      var deactivateBtn = rowFragment.querySelector('.user-deactivate-btn');
+      if (deactivateBtn && user.is_active) {
+        deactivateBtn.style.display = 'inline-block';
+        deactivateBtn.setAttribute('data-user-id', user.id);
+        deactivateBtn.addEventListener('click', function () {
+          if (!confirm('ต้องการปิดใช้งานผู้ใช้นี้?')) return;
+          
+          fetch('/api/admin/users/deactivate', {
+            credentials: 'include',
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: user.id }),
+          }).then(function (res) {
+            return res.json();
+          }).then(function (saveResult) {
+            if (!saveResult.ok) {
+              alert(saveResult.message || 'ปิดใช้งานผู้ใช้ไม่สำเร็จ');
+              return;
+            }
+            window.location.reload();
+          });
+        });
+      }
+
+      tbody.appendChild(rowFragment);
+    });
+
+    root.appendChild(tableFragment);
   });
 };
 
