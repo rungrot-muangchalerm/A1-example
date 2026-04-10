@@ -355,7 +355,7 @@ var loadCustomerMenu = function() {
         if (!saveResult.ok) {
           var alertDiv = document.createElement('div');
           alertDiv.className = 'alert alert-danger alert-dismissible fade show';
-          alertDiv.innerHTML = '${shell.escapeHtml(saveResult.message || "สร้างออเดอร์ไม่สำเร็จ")} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+          alertDiv.innerHTML = shell.escapeHtml(saveResult.message || 'สร้างออเดอร์ไม่สำเร็จ') + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
           document.getElementById('customer-menu-alert').appendChild(alertDiv);
           btn.disabled = false;
           btn.innerHTML = 'ยืนยันการสั่งอาหาร';
