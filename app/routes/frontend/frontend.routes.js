@@ -1,20 +1,24 @@
 const express = require('express');
-const path = require('path');
 const router = express.Router();
+exports.router = router;
+const path = require('path');
 
-// Path to views from app/routes/frontend/ → ../../../views/
-const viewsBase = path.join(__dirname, '../../../views');
-
-// Home
 router.get('/', (req, res) => {
-  res.render(path.join(viewsBase, 'page/index.ejs'), {
-    layout: path.join(viewsBase, 'layouts/main.layout.ejs'),
+  res.render(path.join(__dirname, '../../../views/page/index.ejs'), {
+    layout: path.join(__dirname, '../../../views/layouts/main.layout.ejs'),
+    title: 'ร้านอาหารบ้านสวน - อร่อยทุกเมนู สดใหม่ทุกวัน'
   });
 });
 
-// Mount frontend sub-routes here, e.g.:
-// router.use('/about', require('./about/about.routes'));
-// router.use('/auth', require('./auth/auth.routes'));
-// router.use('/contact', require('./contact/contact.routes'));
+// Mount login/register at root level
+router.use('/', require('./auth.routes'));
+
+// Mount other routes
+router.use('/dashboard', require('./dashboard.routes'));
+router.use('/admin', require('./admin.routes'));
+router.use('/orders', require('./orders.routes'));
+router.use('/kitchen', require('./kitchen.routes'));
+router.use('/reports', require('./reports.routes'));
+router.use('/customer', require('./customer.routes'));
 
 module.exports = router;

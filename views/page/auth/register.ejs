@@ -1,0 +1,114 @@
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5 col-xl-4">
+    <div class="text-center mb-4">
+      <div class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2.5rem;">&#127860;</div>
+      <h1 class="h4 fw-bold">ร้านอาหารบ้านสวน</h1>
+      <p class="text-muted">สมัครสมาชิกเพื่อรับสิทธิพิเศษ</p>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3 text-center">สมัครสมาชิก</h2>
+        
+        <form id="register-form" class="row g-3">
+          <div class="col-12">
+            <label class="form-label">ชื่อผู้ใช้ <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="username" placeholder="ตั้งชื่อผู้ใช้" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">รหัสผ่าน <span class="text-danger">*</span></label>
+            <input type="password" class="form-control" name="password" placeholder="ตั้งรหัสผ่าน" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">ยืนยันรหัสผ่าน <span class="text-danger">*</span></label>
+            <input type="password" class="form-control" name="confirm_password" placeholder="ยืนยันรหัสผ่าน" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">ชื่อที่แสดง <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="display_name" placeholder="ชื่อของคุณ" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">เบอร์โทรศัพท์</label>
+            <input type="tel" class="form-control" name="phone" placeholder="เช่น 0812345678">
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary btn-lg w-100" id="register-btn">
+              สมัครสมาชิก
+            </button>
+          </div>
+        </form>
+
+        <hr class="my-4">
+
+        <div class="text-center">
+          <p class="text-muted mb-2">มีบัญชีแล้ว?</p>
+          <a href="/login" class="btn btn-outline-primary">เข้าสู่ระบบ</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="/" class="text-decoration-none">&larr; กลับหน้าหลัก</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// หา form และ button จาก id
+var registerForm = document.getElementById('register-form');
+var registerBtn = document.getElementById('register-btn');
+
+// เมื่อกด submit form
+registerForm.addEventListener('submit', function(event) {
+  // ไม่ให้ form submit แบบปกติ
+  event.preventDefault();
+  
+  // ดึงค่าจาก form
+  var password = registerForm.password.value;
+  var confirmPassword = registerForm.confirm_password.value;
+  
+  // เช็คว่ารหัสผ่านตรงกันไหม
+  if (password !== confirmPassword) {
+    alert('รหัสผ่านไม่ตรงกัน');
+    return;
+  }
+  
+  // ปิดปุ่มไม่ให้กดซ้ำ
+  registerBtn.disabled = true;
+  registerBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> กำลังสมัคร...';
+  
+  // ส่งข้อมูลไป backend
+  fetch('/api/auth/register', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: registerForm.username.value,
+      password: password,
+      confirm_password: confirmPassword,
+      display_name: registerForm.display_name.value,
+      phone: registerForm.phone.value
+    })
+  })
+  .then(function(response) {
+    return response.json();
+  })
+  .then(function(result) {
+    if (result.ok && result.data.redirect_to) {
+      // ถ้าสำเร็จ ให้ redirect ไปหน้าที่ backend บอกมา
+      window.location.href = result.data.redirect_to;
+    } else {
+      // ถ้าไม่สำเร็จ แสดง error
+      alert(result.message || 'สมัครสมาชิกไม่สำเร็จ');
+      registerBtn.disabled = false;
+      registerBtn.innerHTML = 'สมัครสมาชิก';
+    }
+  })
+  .catch(function(error) {
+    console.error(error);
+    alert('เกิดข้อผิดพลาด กรุณาลองใหม่');
+    registerBtn.disabled = false;
+    registerBtn.innerHTML = 'สมัครสมาชิก';
+  });
+});
+</script>

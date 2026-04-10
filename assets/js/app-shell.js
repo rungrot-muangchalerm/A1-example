@@ -1,0 +1,136 @@
+(function () {
+  const context = window.__APP_CONTEXT__ || {};
+  const appConfig = context.appConfig || {};
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function formatMoney(value) {
+    const number = Number(value || 0);
+    return new Intl.NumberFormat('th-TH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number.isFinite(number) ? number : 0);
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '-';
+    return new Date(value).toLocaleString('th-TH', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function setHtml(target, html) {
+    const element = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!element) return null;
+    element.innerHTML = html;
+    return element;
+  }
+
+  function setText(target, value) {
+    const element = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!element) return null;
+    element.textContent = value;
+    return element;
+  }
+
+  function showInlineAlert(target, type, message) {
+    setHtml(target, `
+      <div class="alert alert-${type}" role="alert">${escapeHtml(message)}</div>
+    `);
+  }
+
+  function getLabel(collectionName, value) {
+    const labels = appConfig[collectionName] || {};
+    return labels[value] || value || '-';
+  }
+
+  function getOrderBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'closed') return 'text-bg-dark';
+    if (status === 'paid' || status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    return 'text-bg-secondary';
+  }
+
+  function getPaymentBadgeClass(status) {
+    return status === 'paid' ? 'text-bg-success' : 'text-bg-warning';
+  }
+
+  function getKitchenBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'cooking') return 'text-bg-warning';
+    return 'text-bg-secondary';
+  }
+
+  function buildQuery(query) {
+    const params = new URLSearchParams();
+    Object.entries(query || {}).forEach(function ([key, value]) {
+      if (value === undefined || value === null || value === '') return;
+      params.set(key, value);
+    });
+    return params.toString();
+  }
+
+  function createLoadingCard(message) {
+    return `
+      <section class="card shadow-sm">
+        <div class="card-body py-5 text-center text-secondary">${escapeHtml(message || 'กำลังโหลดข้อมูล...')}</div>
+      </section>
+    `;
+  }
+
+  function createEmptyState(message) {
+    return `<div class="text-center text-secondary py-4">${escapeHtml(message || 'ยังไม่มีข้อมูล')}</div>`;
+  }
+
+  window.AppShell = {
+    context,
+    appConfig,
+    escapeHtml,
+    formatMoney,
+    formatDateTime,
+    setHtml,
+    setText,
+    showInlineAlert,
+    getLabel,
+    getOrderBadgeClass,
+    getPaymentBadgeClass,
+    getKitchenBadgeClass,
+    buildQuery,
+    createLoadingCard,
+    createEmptyState,
+  };
+
+  const logoutButton = document.querySelector('[data-logout-button]');
+  if (logoutButton) {
+    logoutButton.addEventListener('click', function () {
+      fetch('/api/auth/logout', {
+        credentials: 'include',
+        method: 'POST',
+      }).then(function (res) {
+        return res.json();
+      }).then(function (result) {
+        if (result.ok) {
+          window.location.href = '/?success=' + encodeURIComponent(result.message || 'ออกจากระบบเรียบร้อยแล้ว');
+          return;
+        }
+
+        window.location.href = '/?error=' + encodeURIComponent(result.message || 'เกิดข้อผิดพลาดในการออกจากระบบ');
+      });
+    });
+  }
+})();

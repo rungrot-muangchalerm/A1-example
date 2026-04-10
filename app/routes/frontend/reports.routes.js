@@ -1,0 +1,13 @@
+const express = require('express');
+const router = express.Router();
+exports.router = router;
+const path = require('path');
+const middleware = require('../../middleware/jwt.middleware');
+
+router.get('/', middleware.verify, middleware.role(['admin', 'cashier']), (req, res) => {
+  res.render(path.join(__dirname, '../../../views/page/reports/index.ejs'), {
+    layout: path.join(__dirname, '../../../views/layouts/main.layout.ejs')
+  });
+});
+
+module.exports = router;

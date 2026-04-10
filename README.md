@@ -1,53 +1,66 @@
-# DevTeam Framework 2
+# Restaurant Order System
 
-DevTeam Framework 2 คือเฟรมเวิร์กสำหรับพัฒนาเว็บด้วย Node.js (Express + EJS Layouts)
-ออกแบบมาเพื่อรองรับการพัฒนาเว็บแบบ Single Port โดยรวมทั้ง Frontend และ Backend ไว้ในเซิร์ฟเวอร์เดียว
+ระบบรับออเดอร์ร้านอาหารด้วย `Node.js + Express + EJS + MySQL` รองรับ 2 โซนในเว็บเดียว
 
----
+- หลังร้าน: `admin`, `staff`, `cashier`, `kitchen`
+- ลูกค้า: สมัครสมาชิก, login, self-order, ติดตามออเดอร์
+- ฟีเจอร์หลัก: เมนู, หมวดหมู่, โต๊ะ, เปิดออเดอร์, ส่งครัว, ชำระเงิน, ปิดบิล, รายงาน
 
-## Installation
+## เริ่มต้นใช้งาน
 
-### Requirements
-
-- Node.js v16 ขึ้นไป
-- npm
-
-### Install
+1. ติดตั้ง dependency
 
 ```bash
 npm install
 ```
 
----
+2. คัดลอก env
 
-## Running the Project
+```bash
+copy example.env .env
+```
 
-### Development Mode
+3. สร้างฐานข้อมูล MySQL ให้ตรงกับ `DB_NAME`
+
+4. รัน schema และ seed
+
+```bash
+npm run db:setup
+```
+
+5. รันระบบ
 
 ```bash
 npm run dev
 ```
 
-เซิร์ฟเวอร์จะรันที่:
+หรือ
 
+```bash
+npm start
 ```
-http://localhost:3000
-```
 
----
+## บัญชีตัวอย่างหลัง seed
 
-## Additional Documentation
+- `admin` / `1234`
+- `staff` / `1234`
+- `cashier` / `1234`
+- `kitchen` / `1234`
+- `customer` / `1234`
+
+## ไฟล์สำคัญ
+
+- `db/schema.sql` โครงสร้างฐานข้อมูล
+- `db/seed.sql` ข้อมูลเริ่มต้น
+- `app/routes/` route ฝั่งหน้าเว็บและ API
+- `app/service/` business logic
+- `views/page/` หน้า EJS หลัก
+
+## Docs เดิมของ framework
 
 - [แนวคิดและที่มา](docs/framework/CONCEPT.md)
 - [Features](docs/framework/FEATURES.md)
 - [Environment Variables](docs/framework/ENVIRONMENT.md)
 - [Routing Concept](docs/framework/ROUTING.md)
 - [Project Structure](docs/framework/STRUCTURE.md)
-- [การตั้งค่าระบบ สำหรับ update](docs/framework/SETUP.md)
 - [กฏการเขียนโค้ด](docs/framework/CODING_RULES.md)
-
----
-
-## License
-
-MIT License
