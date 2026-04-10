@@ -1,10 +1,3 @@
-// Auth Controller
-// สอน HTTP Status Code สำหรับ Authentication:
-// 200 = OK (สำเร็จ)
-// 201 = Created (สร้างสำเร็จ)
-// 401 = Unauthorized (เข้าสู่ระบบไม่สำเร็จ)
-// 500 = Server Error
-
 const authService = require('../service/auth.service');
 const jwtMiddleware = require('../middleware/jwt.middleware');
 
@@ -17,25 +10,29 @@ module.exports = {
       });
 
       if (result.ok) {
-        // Set JWT cookie
         jwtMiddleware.setTokenCookie(res, result.data);
-
-        // Backend ตัดสินใจ redirect path ตาม role
         const redirectPath = authService.getRedirectPath(result.data);
 
-        // HTTP 200 = OK
-        res.status(200);
-        res.send('Login success. Redirect to: ' + redirectPath);
+        res.status(200).json({
+          ok: true,
+          message: 'เข้าสู่ระบบสำเร็จ',
+          data: {
+            user: {
+              id: result.data.id,
+              username: result.data.username,
+              display_name: result.data.display_name,
+              role: result.data.role,
+            },
+            redirect_to: redirectPath
+          }
+        });
         return;
       }
 
-      // HTTP 401 = Unauthorized (login ผิด)
-      res.status(401);
-      res.send('Login failed: ' + result.message);
+      res.status(401).json({ ok: false, message: result.message });
     } catch (error) {
       console.error(error);
-      res.status(500);
-      res.send('Server Error');
+      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
     }
   },
 
@@ -54,19 +51,26 @@ module.exports = {
         jwtMiddleware.setTokenCookie(res, result.data);
         const redirectPath = authService.getRedirectPath(result.data);
 
-        // HTTP 201 = Created (สร้างข้อมูลสำเร็จ)
-        res.status(201);
-        res.send('Register success. Redirect to: ' + redirectPath);
+        res.status(201).json({
+          ok: true,
+          message: 'สมัครสมาชิกสำเร็จ',
+          data: {
+            user: {
+              id: result.data.id,
+              username: result.data.username,
+              display_name: result.data.display_name,
+              role: result.data.role,
+            },
+            redirect_to: redirectPath
+          }
+        });
         return;
       }
 
-      // HTTP 400 = Bad Request (ข้อมูลไม่ถูกต้อง)
-      res.status(400);
-      res.send('Register failed: ' + result.message);
+      res.status(400).json({ ok: false, message: result.message });
     } catch (error) {
       console.error(error);
-      res.status(500);
-      res.send('Server Error');
+      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาดในการสมัครสมาชิก' });
     }
   },
 
@@ -74,31 +78,29 @@ module.exports = {
     try {
       jwtMiddleware.revoke(req, res, () => { });
       jwtMiddleware.clearTokenCookie(res);
-      
-      res.status(200);
-      res.send('Logout success');
+      res.status(200).json({ ok: true, message: 'ออกจากระบบเรียบร้อยแล้ว' });
     } catch (error) {
       console.error(error);
-      res.status(500);
-      res.send('Server Error');
+      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาดในการออกจากระบบ' });
     }
   },
 
   me: async (req, res) => {
     try {
       if (!req.user) {
-        // HTTP 401 = Unauthorized (ไม่ได้ login)
-        res.status(401);
-        res.send('Not logged in');
+        res.status(401).json({ ok: false, message: 'ไม่ได้เข้าสู่ระบบ' });
         return;
       }
-      
-      res.status(200);
-      res.send('User: ' + req.user.username);
+      res.status(200).json({
+        ok: true,
+        data: {
+          user: req.user,
+          redirect_to: authService.getRedirectPath(req.user)
+        }
+      });
     } catch (error) {
       console.error(error);
-      res.status(500);
-      res.send('Server Error');
+      res.status(500).json({ ok: false, message: 'เกิดข้อผิดพลาด' });
     }
   },
 };

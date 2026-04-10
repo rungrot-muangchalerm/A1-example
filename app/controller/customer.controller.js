@@ -9,13 +9,12 @@ module.exports = {
         return;
       }
       res.status(200).json({ ok: true, data: result.data });
-      return;
     } catch (error) {
       console.error(error);
       res.status(500).json({ ok: false, message: 'โหลดเมนูลูกค้าไม่สำเร็จ' });
-      return;
     }
   },
+
   getOrders: async (req, res) => {
     try {
       const result = await customerService.getHistoryData(req.user);
@@ -24,11 +23,9 @@ module.exports = {
         return;
       }
       res.status(200).json({ ok: true, data: result.data });
-      return;
     } catch (error) {
       console.error(error);
       res.status(500).json({ ok: false, message: 'โหลดประวัติออเดอร์ไม่สำเร็จ' });
-      return;
     }
   },
 };

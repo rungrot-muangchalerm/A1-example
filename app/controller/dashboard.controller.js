@@ -9,11 +9,9 @@ module.exports = {
         return;
       }
       res.status(200).json({ ok: true, data: result.data });
-      return;
     } catch (error) {
       console.error(error);
       res.status(500).json({ ok: false, message: 'โหลดข้อมูลแดชบอร์ดไม่สำเร็จ' });
-      return;
     }
   },
 };
