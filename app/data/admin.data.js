@@ -18,7 +18,7 @@ module.exports = {
       params
     );
   },
-  
+
   createUser: async ({ role, username, passwordHash, displayName, phone }) => {
     const result = await db.execute(
       `INSERT INTO users (role, username, password_hash, display_name, phone, is_active)
@@ -27,7 +27,7 @@ module.exports = {
     );
     return result.insertId;
   },
-  
+
   updateUser: async (userId, data) => {
     const { setClause, values } = db.buildUpdateStatement(data);
     if (!setClause) return;
@@ -38,7 +38,7 @@ module.exports = {
       [...values, userId]
     );
   },
-  
+
   deactivateUser: async (userId) => {
     await db.execute(
       `UPDATE users
@@ -47,7 +47,7 @@ module.exports = {
       [userId]
     );
   },
-  
+
   // ไม่มี roles table แล้ว คืนค่า role ที่ hardcode แทน
   listRoles: async (includeCustomer = true) => {
     const roles = [
@@ -57,13 +57,13 @@ module.exports = {
       { name: 'kitchen', display_name: 'ครัว' },
       { name: 'customer', display_name: 'ลูกค้า' }
     ];
-    
+
     if (!includeCustomer) {
       return roles.filter(r => r.name !== 'customer');
     }
     return roles;
   },
-  
+
   listCategories: async () =>
     db.query(
       `SELECT menu_categories.*,

@@ -49,11 +49,6 @@ require('./tools/live_server')(app);
 // Main router (frontend + API)
 app.use(require('./app/routes/router'));
 
-const server = app.listen(port, () => {
+app.listen(port, () => {
   console.log(`App listening at http://localhost:${port}`);
 });
-
-module.exports = {
-  app,
-  server,
-};

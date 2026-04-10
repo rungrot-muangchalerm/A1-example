@@ -14,10 +14,10 @@ module.exports = {
       if (result.ok) {
         // Set JWT cookie
         jwtMiddleware.setTokenCookie(res, result.data);
-        
+
         // Backend ตัดสินใจ redirect path ตาม role
         const redirectPath = authService.getRedirectPath(result.data);
-        
+
         res.json({
           ok: true,
           message: 'เข้าสู่ระบบสำเร็จ',
@@ -58,9 +58,9 @@ module.exports = {
 
       if (result.ok) {
         jwtMiddleware.setTokenCookie(res, result.data);
-        
+
         const redirectPath = authService.getRedirectPath(result.data);
-        
+
         res.status(201).json({
           ok: true,
           message: 'สมัครสมาชิกสำเร็จ',
@@ -89,7 +89,7 @@ module.exports = {
   // Logout
   logout: async (req, res) => {
     try {
-      jwtMiddleware.revoke(req, res, () => {});
+      jwtMiddleware.revoke(req, res, () => { });
       jwtMiddleware.clearTokenCookie(res);
       res.json({ ok: true, message: 'ออกจากระบบเรียบร้อยแล้ว' });
       return;

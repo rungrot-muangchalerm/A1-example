@@ -31,19 +31,19 @@ module.exports = {
     try {
       const user = req.user || null;
       const tableCode = req.query.table_code || null;
-      
+
       // Base data - everyone can access
       const [menuItems, tables] = await Promise.all([
         adminData.listAvailableMenuItems(),
         adminData.listActiveTables(),
       ]);
-      
+
       const data = {
         menuItems,
         groupedMenu: groupMenuItems(menuItems),
         tables,
       };
-      
+
       // Extra data for logged in users
       if (user) {
         const [orders, preselectedTable] = await Promise.all([
@@ -53,7 +53,7 @@ module.exports = {
         data.orders = orders;
         data.preselectedTable = preselectedTable;
       }
-      
+
       res.json({ ok: true, data });
       return;
     } catch (error) {
