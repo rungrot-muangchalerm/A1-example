@@ -1,4 +1,4 @@
-var loadAdminTablesNew = function() {
+var loadAdminTablesNew = function () {
   var root = document.getElementById('admin-tables-new-root');
   if (!root) return;
 
@@ -39,7 +39,7 @@ var loadAdminTablesNew = function() {
     }).then(function (saveResult) {
       if (!saveResult.ok) {
         var alertDiv = document.getElementById('admin-tables-new-alert');
-        alertDiv.innerHTML = '';
+        alertDiv.textContent = '';
         var errorDiv = document.createElement('div');
         errorDiv.className = 'alert alert-danger alert-dismissible fade show';
         errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
@@ -49,7 +49,7 @@ var loadAdminTablesNew = function() {
         closeBtn.setAttribute('data-bs-dismiss', 'alert');
         errorDiv.appendChild(closeBtn);
         alertDiv.appendChild(errorDiv);
-        
+
         submitBtn.disabled = false;
         submitBtn.textContent = 'บันทึกโต๊ะ';
         return;

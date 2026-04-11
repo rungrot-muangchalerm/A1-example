@@ -1,10 +1,14 @@
-var loadAdminCategoriesEdit = function() {
+var loadAdminCategoriesEdit = function () {
   var root = document.getElementById('admin-categories-edit-root');
   if (!root) return;
 
   var categoryId = root.getAttribute('data-category-id');
   if (!categoryId) {
-    root.innerHTML = '<div class="alert alert-danger">ไม่พบรหัสหมวดหมู่</div>';
+    var errorFragment = cloneTemplate('categories-edit-error-template');
+    if (errorFragment) {
+      errorFragment.querySelector('.alert').textContent = 'ไม่พบรหัสหมวดหมู่';
+      root.appendChild(errorFragment);
+    }
     return;
   }
 
@@ -35,15 +39,23 @@ var loadAdminCategoriesEdit = function() {
     });
   }).then(function (data) {
     if (!data.response.ok) {
-      root.innerHTML = '<div class="alert alert-danger">โหลดข้อมูลไม่สำเร็จ</div>';
+      var errorFrag = cloneTemplate('categories-edit-error-template');
+      if (errorFrag) {
+        errorFrag.querySelector('.alert').textContent = 'โหลดข้อมูลไม่สำเร็จ';
+        root.appendChild(errorFrag);
+      }
       return;
     }
 
     var categories = data.result.data?.categories || [];
     var category = categories.find(function (c) { return String(c.id) === String(categoryId); });
-    
+
     if (!category) {
-      root.innerHTML = '<div class="alert alert-danger">ไม่พบหมวดหมู่นี้</div>';
+      var notFoundFrag = cloneTemplate('categories-edit-error-template');
+      if (notFoundFrag) {
+        notFoundFrag.querySelector('.alert').textContent = 'ไม่พบหมวดหมู่นี้';
+        root.appendChild(notFoundFrag);
+      }
       return;
     }
 
@@ -76,7 +88,7 @@ var loadAdminCategoriesEdit = function() {
       }).then(function (saveResult) {
         if (!saveResult.ok) {
           var alertDiv = document.getElementById('admin-categories-edit-alert');
-          alertDiv.innerHTML = '';
+          alertDiv.textContent = '';
           var errorDiv = document.createElement('div');
           errorDiv.className = 'alert alert-danger alert-dismissible fade show';
           errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
@@ -86,7 +98,7 @@ var loadAdminCategoriesEdit = function() {
           closeBtn.setAttribute('data-bs-dismiss', 'alert');
           errorDiv.appendChild(closeBtn);
           alertDiv.appendChild(errorDiv);
-          
+
           submitBtn.disabled = false;
           submitBtn.textContent = 'บันทึกข้อมูล';
           return;

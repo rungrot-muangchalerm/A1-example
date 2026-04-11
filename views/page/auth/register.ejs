@@ -9,7 +9,7 @@
     <div class="card shadow-sm">
       <div class="card-body p-4">
         <h2 class="h5 fw-bold mb-3 text-center">สมัครสมาชิก</h2>
-        
+
         <form id="register-form" class="row g-3">
           <div class="col-12">
             <label class="form-label">ชื่อผู้ใช้ <span class="text-danger">*</span></label>
@@ -54,63 +54,68 @@
 </div>
 
 <script>
-// หา form และ button จาก id
-var registerForm = document.getElementById('register-form');
-var registerBtn = document.getElementById('register-btn');
+  // หา form และ button จาก id
+  var registerForm = document.getElementById('register-form');
+  var registerBtn = document.getElementById('register-btn');
 
-// เมื่อกด submit form
-registerForm.addEventListener('submit', function(event) {
-  // ไม่ให้ form submit แบบปกติ
-  event.preventDefault();
-  
-  // ดึงค่าจาก form
-  var password = registerForm.password.value;
-  var confirmPassword = registerForm.confirm_password.value;
-  
-  // เช็คว่ารหัสผ่านตรงกันไหม
-  if (password !== confirmPassword) {
-    alert('รหัสผ่านไม่ตรงกัน');
-    return;
-  }
-  
-  // ปิดปุ่มไม่ให้กดซ้ำ
-  registerBtn.disabled = true;
-  registerBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> กำลังสมัคร...';
-  
-  // ส่งข้อมูลไป backend
-  fetch('/api/auth/register', {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      username: registerForm.username.value,
-      password: password,
-      confirm_password: confirmPassword,
-      display_name: registerForm.display_name.value,
-      phone: registerForm.phone.value
-    })
-  })
-  .then(function(response) {
-    return response.json().then(function(result) {
-      return { response: response, result: result };
-    });
-  })
-  .then(function(data) {
-    if (data.response.ok && data.result.data && data.result.data.redirect_to) {
-      // ถ้าสำเร็จ ให้ redirect ไปหน้าที่ backend บอกมา
-      window.location.href = data.result.data.redirect_to;
-    } else {
-      // ถ้าไม่สำเร็จ แสดง error
-      alert(data.result.message || 'สมัครสมาชิกไม่สำเร็จ');
-      registerBtn.disabled = false;
-      registerBtn.innerHTML = 'สมัครสมาชิก';
+  // เมื่อกด submit form
+  registerForm.addEventListener('submit', function(event) {
+    // ไม่ให้ form submit แบบปกติ
+    event.preventDefault();
+
+    // ดึงค่าจาก form
+    var password = registerForm.password.value;
+    var confirmPassword = registerForm.confirm_password.value;
+
+    // เช็คว่ารหัสผ่านตรงกันไหม
+    if (password !== confirmPassword) {
+      alert('รหัสผ่านไม่ตรงกัน');
+      return;
     }
-  })
-  .catch(function(error) {
-    console.error(error);
-    alert('เกิดข้อผิดพลาด กรุณาลองใหม่');
-    registerBtn.disabled = false;
-    registerBtn.innerHTML = 'สมัครสมาชิก';
+
+    // ปิดปุ่มไม่ให้กดซ้ำ
+    registerBtn.disabled = true;
+    registerBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> กำลังสมัคร...';
+
+    // ส่งข้อมูลไป backend
+    fetch('/api/auth/register', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username: registerForm.username.value,
+          password: password,
+          confirm_password: confirmPassword,
+          display_name: registerForm.display_name.value,
+          phone: registerForm.phone.value
+        })
+      })
+      .then(function(response) {
+        return response.json().then(function(result) {
+          return {
+            response: response,
+            result: result
+          };
+        });
+      })
+      .then(function(data) {
+        if (data.response.ok && data.result.data && data.result.data.redirect_to) {
+          // ถ้าสำเร็จ ให้ redirect ไปหน้าที่ backend บอกมา
+          window.location.href = data.result.data.redirect_to;
+        } else {
+          // ถ้าไม่สำเร็จ แสดง error
+          alert(data.result.message || 'สมัครสมาชิกไม่สำเร็จ');
+          registerBtn.disabled = false;
+          registerBtn.innerHTML = 'สมัครสมาชิก';
+        }
+      })
+      .catch(function(error) {
+        console.error(error);
+        alert('เกิดข้อผิดพลาด กรุณาลองใหม่');
+        registerBtn.disabled = false;
+        registerBtn.innerHTML = 'สมัครสมาชิก';
+      });
   });
-});
 </script>

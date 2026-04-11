@@ -1,4 +1,4 @@
-var loadAdminMenu = function() {
+var loadAdminMenu = function () {
   var shell = window.AppShell;
   var root = document.getElementById('admin-menu-root');
   if (!root) return;
@@ -124,7 +124,7 @@ var loadAdminMenu = function() {
         deactivateBtn.style.display = 'inline-block';
         deactivateBtn.addEventListener('click', function () {
           if (!confirm('ต้องการปิดใช้งานเมนูนี้?')) return;
-          
+
           fetch('/api/admin/menu/deactivate', {
             credentials: 'include',
             method: 'POST',

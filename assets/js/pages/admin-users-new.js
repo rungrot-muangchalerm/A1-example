@@ -1,4 +1,4 @@
-var loadAdminUsersNew = function() {
+var loadAdminUsersNew = function () {
   var shell = window.AppShell;
   var root = document.getElementById('admin-users-new-root');
   if (!root) return;
@@ -22,7 +22,7 @@ var loadAdminUsersNew = function() {
 
   // Load roles into select
   var roleSelect = formFragment.querySelector('select[name="role"]');
-  
+
   fetch('/api/admin/users', {
     credentials: 'include',
     method: 'GET',
@@ -68,7 +68,7 @@ var loadAdminUsersNew = function() {
     }).then(function (saveResult) {
       if (!saveResult.ok) {
         var alertDiv = document.getElementById('admin-users-new-alert');
-        alertDiv.innerHTML = '';
+        alertDiv.textContent = '';
         var errorDiv = document.createElement('div');
         errorDiv.className = 'alert alert-danger alert-dismissible fade show';
         errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
@@ -78,7 +78,7 @@ var loadAdminUsersNew = function() {
         closeBtn.setAttribute('data-bs-dismiss', 'alert');
         errorDiv.appendChild(closeBtn);
         alertDiv.appendChild(errorDiv);
-        
+
         submitBtn.disabled = false;
         submitBtn.textContent = 'บันทึกผู้ใช้';
         return;

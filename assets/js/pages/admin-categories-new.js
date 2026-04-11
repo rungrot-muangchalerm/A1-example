@@ -1,4 +1,4 @@
-var loadAdminCategoriesNew = function() {
+var loadAdminCategoriesNew = function () {
   var root = document.getElementById('admin-categories-new-root');
   if (!root) return;
 
@@ -39,7 +39,7 @@ var loadAdminCategoriesNew = function() {
     }).then(function (saveResult) {
       if (!saveResult.ok) {
         var alertDiv = document.getElementById('admin-categories-new-alert');
-        alertDiv.innerHTML = '';
+        alertDiv.textContent = '';
         var errorDiv = document.createElement('div');
         errorDiv.className = 'alert alert-danger alert-dismissible fade show';
         errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
@@ -49,7 +49,7 @@ var loadAdminCategoriesNew = function() {
         closeBtn.setAttribute('data-bs-dismiss', 'alert');
         errorDiv.appendChild(closeBtn);
         alertDiv.appendChild(errorDiv);
-        
+
         submitBtn.disabled = false;
         submitBtn.textContent = 'บันทึกหมวดหมู่';
         return;

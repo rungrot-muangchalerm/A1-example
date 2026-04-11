@@ -11,6 +11,10 @@
   </div>
 
   <div id="admin-menu-edit-root" data-menu-item-id="<%= menuItemId %>">
+    <template id="menu-edit-error-template">
+      <div class="alert alert-danger"></div>
+    </template>
+
     <template id="menu-edit-alert-template">
       <div id="admin-menu-edit-alert" class="mb-3"></div>
     </template>
@@ -21,21 +25,21 @@
           <div class="card shadow-sm">
             <div class="card-body p-4">
               <h2 class="h5 fw-bold mb-4">ข้อมูลเมนู</h2>
-              
+
               <form id="admin-menu-edit-form" enctype="multipart/form-data">
                 <input type="hidden" name="menu_item_id">
-                
+
                 <div class="mb-3">
                   <label class="form-label">หมวดหมู่ <span class="text-danger">*</span></label>
                   <select class="form-select menu-category-select" name="category_id" required>
                   </select>
                 </div>
-                
+
                 <div class="mb-3">
                   <label class="form-label">ชื่อเมนู <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" name="name" required>
                 </div>
-                
+
                 <div class="mb-3">
                   <label class="form-label">ราคา <span class="text-danger">*</span></label>
                   <div class="input-group">
@@ -43,12 +47,12 @@
                     <span class="input-group-text">บาท</span>
                   </div>
                 </div>
-                
+
                 <div class="mb-3">
                   <label class="form-label">รายละเอียด</label>
                   <textarea class="form-control" name="description" rows="3"></textarea>
                 </div>
-                
+
                 <div class="mb-3">
                   <label class="form-label">รูปภาพ</label>
                   <div class="current-image mb-2" style="display: none;">
@@ -58,7 +62,7 @@
                   <input type="file" class="form-control" name="image" accept="image/*">
                   <div class="form-text">เลือกไฟล์ใหม่เพื่อเปลี่ยนรูป</div>
                 </div>
-                
+
                 <div class="row mb-4">
                   <div class="col-md-6">
                     <label class="form-label">สถานะขาย</label>
@@ -75,10 +79,10 @@
                     </select>
                   </div>
                 </div>
-                
+
                 <div class="d-flex gap-2">
                   <a href="/admin/menu" class="btn btn-outline-secondary">ยกเลิก</a>
-                  <button type="submit" class="btn btn-primary flex-fill">บันทึกข้อมูล</button>
+                  <button type="submit" class="btn btn-primary flex-fill">บันท hundredข้อมูล</button>
                 </div>
               </form>
             </div>

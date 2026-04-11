@@ -1,4 +1,4 @@
-var loadAdminUsersEdit = function() {
+var loadAdminUsersEdit = function () {
   var shell = window.AppShell;
   var root = document.getElementById('admin-users-edit-root');
   if (!root) return;
@@ -17,7 +17,11 @@ var loadAdminUsersEdit = function() {
   }
 
   function showError(message) {
-    root.innerHTML = '<div class="alert alert-danger">' + message + '</div>';
+    var errorFragment = cloneTemplate('users-edit-error-template');
+    if (errorFragment) {
+      errorFragment.querySelector('.alert').textContent = message;
+      root.appendChild(errorFragment);
+    }
   }
 
   // Show alert container
@@ -55,7 +59,7 @@ var loadAdminUsersEdit = function() {
     var users = data.result.data?.users || [];
     var roles = data.result.data?.roles || [];
     var user = users.find(function (u) { return String(u.id) === String(userId); });
-    
+
     if (!user) {
       showError('ไม่พบผู้ใช้นี้');
       return;
@@ -92,7 +96,7 @@ var loadAdminUsersEdit = function() {
         phone: String(formData.get('phone') || '').trim(),
         is_active: formData.get('is_active') === '1'
       };
-      
+
       var password = String(formData.get('password') || '').trim();
       if (password) {
         data.password = password;
@@ -108,7 +112,7 @@ var loadAdminUsersEdit = function() {
       }).then(function (saveResult) {
         if (!saveResult.ok) {
           var alertDiv = document.getElementById('admin-users-edit-alert');
-          alertDiv.innerHTML = '';
+          alertDiv.textContent = '';
           var errorDiv = document.createElement('div');
           errorDiv.className = 'alert alert-danger alert-dismissible fade show';
           errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
@@ -118,7 +122,7 @@ var loadAdminUsersEdit = function() {
           closeBtn.setAttribute('data-bs-dismiss', 'alert');
           errorDiv.appendChild(closeBtn);
           alertDiv.appendChild(errorDiv);
-          
+
           submitBtn.disabled = false;
           submitBtn.textContent = 'บันทึกข้อมูล';
           return;

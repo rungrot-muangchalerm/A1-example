@@ -1,9 +1,13 @@
-var loadCustomerHistory = function() {
+var loadCustomerHistory = function () {
   var shell = window.AppShell;
   var root = document.getElementById('customer-history-root');
   if (!root) return;
 
-  shell.setHtml(root, shell.createLoadingCard('กำลังโหลดประวัติออเดอร์...'));
+  root.textContent = '';
+  var loadingDiv = document.createElement('div');
+  loadingDiv.className = 'card form-card';
+  loadingDiv.innerHTML = '<div class="card-body py-5 text-center text-secondary">กำลังโหลดประวัติออเดอร์...</div>';
+  root.appendChild(loadingDiv);
 
   fetch('/api/customer/orders', {
     credentials: 'include',
@@ -14,50 +18,78 @@ var loadCustomerHistory = function() {
     });
   }).then(function (data) {
     if (!data.response.ok) {
-      shell.showInlineAlert(root, 'danger', data.result.message || 'โหลดประวัติออเดอร์ไม่สำเร็จ');
+      root.textContent = '';
+      var alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-danger';
+      alertDiv.textContent = data.result.message || 'โหลดประวัติออเดอร์ไม่สำเร็จ';
+      root.appendChild(alertDiv);
       return;
     }
 
     var orders = data.result.data?.orders || [];
 
-    shell.setHtml(root, `
-      <section class="card form-card">
-        <div class="card-body">
-          <h1 class="h3 fw-bold mb-3">ประวัติออเดอร์ของฉัน</h1>
-          <div class="table-responsive">
-            <table class="table align-middle">
-              <thead>
-                <tr>
-                  <th>เลขที่ออเดอร์</th>
-                  <th>ประเภท</th>
-                  <th>สถานะ</th>
-                  <th>ยอดสุทธิ</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${orders.length ? orders.map(function (order) {
-                  return `
-                    <tr>
-                      <td>
-                        <a class="text-decoration-none fw-semibold" href="/customer/orders/${order.id}">${shell.escapeHtml(order.order_number)}</a>
-                        <div class="muted-note">${shell.formatDateTime(order.opened_at)}</div>
-                      </td>
-                      <td>${shell.escapeHtml(shell.getLabel('orderTypeLabels', order.order_type))}${order.table_number ? ' | โต๊ะ ' + shell.escapeHtml(order.table_number) : ''}</td>
-                      <td><span class="badge ${shell.getOrderBadgeClass(order.status)}">${shell.escapeHtml(shell.getLabel('orderStatusLabels', order.status))}</span></td>
-                      <td><strong>${shell.formatMoney(order.net_total)}</strong></td>
-                    </tr>
-                  `;
-                }).join('') : `
-                  <tr>
-                    <td colspan="4" class="text-center text-secondary py-4">ยังไม่มีประวัติออเดอร์</td>
-                  </tr>
-                `}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    `);
+    root.textContent = '';
+    var section = document.createElement('section');
+    section.className = 'card form-card';
+
+    var cardBody = document.createElement('div');
+    cardBody.className = 'card-body';
+
+    var title = document.createElement('h1');
+    title.className = 'h3 fw-bold mb-3';
+    title.textContent = 'ประวัติออเดอร์ของฉัน';
+    cardBody.appendChild(title);
+
+    var tableResponsive = document.createElement('div');
+    tableResponsive.className = 'table-responsive';
+
+    var table = document.createElement('table');
+    table.className = 'table align-middle';
+    table.innerHTML = '<thead><tr><th>เลขที่ออเดอร์</th><th>ประเภท</th><th>สถานะ</th><th>ยอดสุทธิ</th></tr></thead>';
+
+    var tbody = document.createElement('tbody');
+
+    if (orders.length) {
+      orders.forEach(function (order) {
+        var tr = document.createElement('tr');
+
+        var orderTd = document.createElement('td');
+        orderTd.innerHTML = '<a class="text-decoration-none fw-semibold order-link"></a><div class="muted-note order-date"></div>';
+        orderTd.querySelector('.order-link').href = '/customer/orders/' + order.id;
+        orderTd.querySelector('.order-link').textContent = order.order_number;
+        orderTd.querySelector('.order-date').textContent = shell.formatDateTime(order.opened_at);
+        tr.appendChild(orderTd);
+
+        var typeTd = document.createElement('td');
+        typeTd.textContent = shell.getLabel('orderTypeLabels', order.order_type) + (order.table_number ? ' | โต๊ะ ' + order.table_number : '');
+        tr.appendChild(typeTd);
+
+        var statusTd = document.createElement('td');
+        var statusBadge = document.createElement('span');
+        statusBadge.className = 'badge ' + shell.getOrderBadgeClass(order.status);
+        statusBadge.textContent = shell.getLabel('orderStatusLabels', order.status);
+        statusTd.appendChild(statusBadge);
+        tr.appendChild(statusTd);
+
+        var totalTd = document.createElement('td');
+        var totalStrong = document.createElement('strong');
+        totalStrong.textContent = shell.formatMoney(order.net_total);
+        totalTd.appendChild(totalStrong);
+        tr.appendChild(totalTd);
+
+        tbody.appendChild(tr);
+      });
+    } else {
+      var emptyTr = document.createElement('tr');
+      emptyTr.innerHTML = '<td colspan="4" class="text-center text-secondary py-4">ยังไม่มีประวัติออเดอร์</td>';
+      tbody.appendChild(emptyTr);
+    }
+
+    table.appendChild(tbody);
+    tableResponsive.appendChild(table);
+    cardBody.appendChild(tableResponsive);
+    section.appendChild(cardBody);
+    root.appendChild(section);
   });
 };
 loadCustomerHistory();

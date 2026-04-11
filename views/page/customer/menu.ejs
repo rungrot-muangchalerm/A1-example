@@ -11,6 +11,195 @@
 </div>
 
 <div id="customer-menu-root" class="page-shell">
+  <!-- Templates -->
+  <template id="menu-loading-template">
+    <div class="d-flex justify-content-center py-5">
+      <div class="text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">กำลังโหลด...</span>
+        </div>
+        <p class="mt-3 text-muted">กำลังโหลดเมนูร้านอาหารบ้านสวน...</p>
+      </div>
+    </div>
+  </template>
+
+  <template id="menu-error-template">
+    <div class="alert alert-danger" role="alert"></div>
+  </template>
+
+  <template id="menu-main-template">
+    <div id="customer-menu-alert" class="mb-3"></div>
+    
+    <div class="row g-4">
+      <!-- Left Sidebar - Create Order & Cart -->
+      <div class="col-xl-4">
+        <div class="sticky-top" style="top: 80px; z-index: 100;">
+          <!-- Create Order Form -->
+          <div class="card shadow-sm mb-4">
+            <div class="card-body">
+              <h2 class="h5 fw-bold mb-3">สร้างออเดอร์ใหม่</h2>
+              <form id="customer-create-order-form" class="row g-3">
+                <div class="col-12">
+                  <label class="form-label">ประเภทออเดอร์</label>
+                  <select class="form-select" name="order_type" required id="customer-menu-order-type"></select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">โต๊ะ <small class="text-muted">(เฉพาะทานที่ร้าน)</small></label>
+                  <select class="form-select" name="table_id" id="customer-menu-table">
+                    <option value="">ไม่ระบุโต๊ะ</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">ชื่อผู้ติดต่อ</label>
+                  <input class="form-control" type="text" name="contact_name" id="customer-menu-contact-name" placeholder="เช่น คุณสมชาย">
+                </div>
+                <div class="col-12">
+                  <label class="form-label">เบอร์ติดต่อ</label>
+                  <input class="form-control" type="text" name="contact_phone" id="customer-menu-contact-phone" placeholder="เช่น 0812345678">
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Cart -->
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h2 class="h5 fw-bold mb-3 d-flex justify-content-between align-items-center">
+                <span>รายการที่สั่ง</span>
+                <span id="cart-count" class="badge bg-primary">0</span>
+              </h2>
+              <div id="cart-items" class="mb-3">
+                <div class="text-center py-4 text-muted" id="cart-empty">
+                  <div class="display-6 mb-2">&#128722;</div>
+                  <p class="mb-0 small">ยังไม่มีรายการ<br>เลือกเมนูเพื่อเพิ่มลงตะกร้า</p>
+                </div>
+              </div>
+              <div id="cart-summary" style="display: none;">
+                <hr class="my-3">
+                <div class="d-flex justify-content-between mb-2">
+                  <span>รวม</span>
+                  <strong id="cart-total">฿0.00</strong>
+                </div>
+                <button id="submit-order-btn" class="btn btn-primary w-100">
+                  ยืนยันการสั่งอาหาร
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- My Orders -->
+          <div class="card shadow-sm mt-4">
+            <div class="card-body">
+              <h2 class="h5 fw-bold mb-3">ออเดอร์ของฉัน</h2>
+              <div id="customer-orders-container">
+                <div class="text-center py-4 text-muted" id="orders-empty">
+                  <div class="display-6 mb-2">&#127860;</div>
+                  <p class="mb-0">ยังไม่มีออเดอร์</p>
+                  <small>เลือกเมนูด้านล่างเพื่อสั่งอาหาร</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Content - Menu -->
+      <div class="col-xl-8">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+              <h2 class="h4 fw-bold mb-0">เมนูร้านอาหารบ้านสวน</h2>
+              <div class="input-group" style="max-width: 250px;">
+                <span class="input-group-text">&#128269;</span>
+                <input type="text" class="form-control" id="menu-search" placeholder="ค้นหาเมนู...">
+              </div>
+            </div>
+            
+            <!-- Category Filter -->
+            <div class="mb-4">
+              <div class="d-flex flex-wrap gap-2" id="category-filters">
+                <button class="btn btn-primary btn-sm active" data-filter="all">ทั้งหมด</button>
+              </div>
+            </div>
+
+            <!-- Menu Items -->
+            <div id="menu-container"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="menu-category-template">
+    <div class="mb-4 menu-category">
+      <h3 class="h5 fw-bold mb-3 category-name"></h3>
+      <div class="row g-3 category-items"></div>
+    </div>
+  </template>
+
+  <template id="menu-item-template">
+    <div class="col-md-6 col-lg-4 menu-item-col">
+      <div class="card h-100 shadow-sm menu-item-card" data-item-id="" data-item-name="" data-item-price="">
+        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+          <span class="display-4">&#127860;</span>
+        </div>
+        <div class="card-body">
+          <h5 class="card-title fw-bold item-name"></h5>
+          <p class="card-text text-muted small item-description"></p>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-primary item-price"></span>
+            <button class="btn btn-primary btn-sm add-to-cart-btn">
+              เพิ่ม
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="menu-order-template">
+    <div class="col-12 my-order-item">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-3">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-bold order-number"></div>
+              <div class="small text-muted order-datetime"></div>
+            </div>
+            <span class="badge order-status"></span>
+          </div>
+          <div class="small text-muted mt-2 order-type"></div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <strong class="text-primary order-total"></strong>
+            <a class="btn btn-sm btn-outline-primary order-detail-link">
+              ดูรายละเอียด &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="cart-item-template">
+    <div class="d-flex gap-3 py-2 border-bottom cart-item">
+      <div class="flex-grow-1">
+        <div class="fw-medium cart-item-name"></div>
+        <div class="small text-muted cart-item-price"></div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-secondary cart-btn-minus">-</button>
+        <span class="fw-medium cart-item-qty" style="min-width: 24px; text-align: center;"></span>
+        <button class="btn btn-sm btn-outline-secondary cart-btn-plus">+</button>
+        <button class="btn btn-sm btn-outline-danger cart-btn-remove">&#128465;</button>
+      </div>
+    </div>
+  </template>
+
+  <template id="category-filter-btn-template">
+    <button class="btn btn-outline-secondary btn-sm category-filter-btn"></button>
+  </template>
+
+  <!-- Initial Loading State -->
   <div class="d-flex justify-content-center py-5">
     <div class="text-center">
       <div class="spinner-border text-primary" role="status">

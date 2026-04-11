@@ -1,4 +1,4 @@
-var loadAdminCategories = function() {
+var loadAdminCategories = function () {
   var shell = window.AppShell;
   var root = document.getElementById('admin-categories-root');
   if (!root) return;
@@ -95,7 +95,7 @@ var loadAdminCategories = function() {
         deactivateBtn.style.display = 'inline-block';
         deactivateBtn.addEventListener('click', function () {
           if (!confirm('ต้องการปิดใช้งานหมวดหมู่นี้?')) return;
-          
+
           fetch('/api/admin/categories/deactivate', {
             credentials: 'include',
             method: 'POST',

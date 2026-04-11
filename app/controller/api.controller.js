@@ -15,14 +15,14 @@ module.exports = {
     try {
       const user = req.user || null;
       const tableCode = req.query.table_code || null;
-      
+
       const [menuItems, tables] = await Promise.all([
         adminData.listAvailableMenuItems(),
         adminData.listActiveTables(),
       ]);
-      
+
       const data = { menuItems, tables };
-      
+
       if (user) {
         const [orders, preselectedTable] = await Promise.all([
           orderData.listCustomerOrders(user.id),
@@ -31,7 +31,7 @@ module.exports = {
         data.orders = orders;
         data.preselectedTable = preselectedTable;
       }
-      
+
       res.status(200).json({ data });
     } catch (error) {
       console.error(error);

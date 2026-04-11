@@ -18,7 +18,7 @@ module.exports = {
   // Backend จะตรวจสอบเองว่า user มี role อะไร และ return กลับไป
   login: async ({ username, password }) => {
     const normalizedUsername = sanitizeUsername(username);
-    
+
     if (!normalizedUsername || !password) {
       return { ok: false, message: 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน' };
     }
@@ -84,7 +84,7 @@ module.exports = {
   // Backend ตัดสินใจ redirect path ตาม role
   getRedirectPath: (user) => {
     if (!user) return '/';
-    
+
     switch (user.role) {
       case 'customer':
         return '/customer/menu';
@@ -98,18 +98,18 @@ module.exports = {
         return '/';
     }
   },
-  
+
   // เช็คว่าเป็น internal staff หรือไม่
   isInternalStaff: (role) => {
     return ['admin', 'staff', 'cashier', 'kitchen'].includes(role);
   },
-  
+
   // เช็คว่าเป็นลูกค้าหรือไม่
   isCustomer: (role) => {
     return role === 'customer';
   },
-  
+
   getRoleLabels: () => appConfig.roleLabels,
-  
+
   getValidRoles: () => ['admin', 'staff', 'cashier', 'kitchen', 'customer'],
 };

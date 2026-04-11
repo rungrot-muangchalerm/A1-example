@@ -1,10 +1,14 @@
-var loadAdminMenuEdit = function() {
+var loadAdminMenuEdit = function () {
   var root = document.getElementById('admin-menu-edit-root');
   if (!root) return;
 
   var menuItemId = root.getAttribute('data-menu-item-id');
   if (!menuItemId) {
-    root.innerHTML = '<div class="alert alert-danger">ไม่พบรหัสเมนู</div>';
+    var errorFragment = cloneTemplate('menu-edit-error-template');
+    if (errorFragment) {
+      errorFragment.querySelector('.alert').textContent = 'ไม่พบรหัสเมนู';
+      root.appendChild(errorFragment);
+    }
     return;
   }
 
@@ -40,16 +44,24 @@ var loadAdminMenuEdit = function() {
     });
   }).then(function (data) {
     if (!data.response.ok) {
-      root.innerHTML = '<div class="alert alert-danger">โหลดข้อมูลไม่สำเร็จ</div>';
+      var errorFrag = cloneTemplate('menu-edit-error-template');
+      if (errorFrag) {
+        errorFrag.querySelector('.alert').textContent = 'โหลดข้อมูลไม่สำเร็จ';
+        root.appendChild(errorFrag);
+      }
       return;
     }
 
     var menuItems = data.result.data?.menuItems || [];
     var categories = data.result.data?.categories || [];
     var item = menuItems.find(function (i) { return String(i.id) === String(menuItemId); });
-    
+
     if (!item) {
-      root.innerHTML = '<div class="alert alert-danger">ไม่พบเมนูนี้</div>';
+      var notFoundFrag = cloneTemplate('menu-edit-error-template');
+      if (notFoundFrag) {
+        notFoundFrag.querySelector('.alert').textContent = 'ไม่พบเมนูนี้';
+        root.appendChild(notFoundFrag);
+      }
       return;
     }
 
@@ -93,7 +105,7 @@ var loadAdminMenuEdit = function() {
       }).then(function (saveResult) {
         if (!saveResult.ok) {
           var alertDiv = document.getElementById('admin-menu-edit-alert');
-          alertDiv.innerHTML = '';
+          alertDiv.textContent = '';
           var errorDiv = document.createElement('div');
           errorDiv.className = 'alert alert-danger alert-dismissible fade show';
           errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
@@ -103,7 +115,7 @@ var loadAdminMenuEdit = function() {
           closeBtn.setAttribute('data-bs-dismiss', 'alert');
           errorDiv.appendChild(closeBtn);
           alertDiv.appendChild(errorDiv);
-          
+
           submitBtn.disabled = false;
           submitBtn.textContent = 'บันทึกข้อมูล';
           return;

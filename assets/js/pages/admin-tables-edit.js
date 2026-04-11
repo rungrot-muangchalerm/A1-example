@@ -1,10 +1,14 @@
-var loadAdminTablesEdit = function() {
+var loadAdminTablesEdit = function () {
   var root = document.getElementById('admin-tables-edit-root');
   if (!root) return;
 
   var tableId = root.getAttribute('data-table-id');
   if (!tableId) {
-    root.innerHTML = '<div class="alert alert-danger">ไม่พบรหัสโต๊ะ</div>';
+    var errorFragment = cloneTemplate('tables-edit-error-template');
+    if (errorFragment) {
+      errorFragment.querySelector('.alert').textContent = 'ไม่พบรหัสโต๊ะ';
+      root.appendChild(errorFragment);
+    }
     return;
   }
 
@@ -35,15 +39,23 @@ var loadAdminTablesEdit = function() {
     });
   }).then(function (data) {
     if (!data.response.ok) {
-      root.innerHTML = '<div class="alert alert-danger">โหลดข้อมูลไม่สำเร็จ</div>';
+      var errorFrag = cloneTemplate('tables-edit-error-template');
+      if (errorFrag) {
+        errorFrag.querySelector('.alert').textContent = 'โหลดข้อมูลไม่สำเร็จ';
+        root.appendChild(errorFrag);
+      }
       return;
     }
 
     var tables = data.result.data?.tables || [];
     var table = tables.find(function (t) { return String(t.id) === String(tableId); });
-    
+
     if (!table) {
-      root.innerHTML = '<div class="alert alert-danger">ไม่พบโต๊ะนี้</div>';
+      var notFoundFrag = cloneTemplate('tables-edit-error-template');
+      if (notFoundFrag) {
+        notFoundFrag.querySelector('.alert').textContent = 'ไม่พบโต๊ะนี้';
+        root.appendChild(notFoundFrag);
+      }
       return;
     }
 
@@ -76,7 +88,7 @@ var loadAdminTablesEdit = function() {
       }).then(function (saveResult) {
         if (!saveResult.ok) {
           var alertDiv = document.getElementById('admin-tables-edit-alert');
-          alertDiv.innerHTML = '';
+          alertDiv.textContent = '';
           var errorDiv = document.createElement('div');
           errorDiv.className = 'alert alert-danger alert-dismissible fade show';
           errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
@@ -86,7 +98,7 @@ var loadAdminTablesEdit = function() {
           closeBtn.setAttribute('data-bs-dismiss', 'alert');
           errorDiv.appendChild(closeBtn);
           alertDiv.appendChild(errorDiv);
-          
+
           submitBtn.disabled = false;
           submitBtn.textContent = 'บันทึกข้อมูล';
           return;

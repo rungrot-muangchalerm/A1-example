@@ -21,18 +21,18 @@
           <div class="card shadow-sm">
             <div class="card-body p-4">
               <h2 class="h5 fw-bold mb-4">ข้อมูลโต๊ะ</h2>
-              
+
               <form id="admin-tables-new-form">
                 <div class="mb-3">
                   <label class="form-label">หมายเลขโต๊ะ <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" name="table_number" placeholder="เช่น A1, 1, 01" required>
                 </div>
-                
+
                 <div class="mb-3">
                   <label class="form-label">จำนวนที่นั่ง <span class="text-danger">*</span></label>
                   <input type="number" class="form-control" name="seat_count" min="1" max="20" value="4" required>
                 </div>
-                
+
                 <div class="mb-4">
                   <label class="form-label">สถานะ</label>
                   <select class="form-select" name="is_active">
@@ -40,7 +40,7 @@
                     <option value="0">ปิดใช้งาน</option>
                   </select>
                 </div>
-                
+
                 <div class="d-flex gap-2">
                   <a href="/admin/tables" class="btn btn-outline-secondary">ยกเลิก</a>
                   <button type="submit" class="btn btn-primary flex-fill">บันทึกโต๊ะ</button>

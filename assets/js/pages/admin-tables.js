@@ -1,4 +1,4 @@
-var loadAdminTables = function() {
+var loadAdminTables = function () {
   var shell = window.AppShell;
   var root = document.getElementById('admin-tables-root');
   if (!root) return;
@@ -106,7 +106,7 @@ var loadAdminTables = function() {
         deactivateBtn.style.display = 'inline-block';
         deactivateBtn.addEventListener('click', function () {
           if (!confirm('ต้องการปิดใช้งานโต๊ะนี้?')) return;
-          
+
           fetch('/api/admin/tables/deactivate', {
             credentials: 'include',
             method: 'POST',

@@ -1,4 +1,4 @@
-var loadAdminMenuNew = function() {
+var loadAdminMenuNew = function () {
   var root = document.getElementById('admin-menu-new-root');
   if (!root) return;
 
@@ -53,7 +53,7 @@ var loadAdminMenuNew = function() {
     }).then(function (saveResult) {
       if (!saveResult.ok) {
         var alertDiv = document.getElementById('admin-menu-new-alert');
-        alertDiv.innerHTML = '';
+        alertDiv.textContent = '';
         var errorDiv = document.createElement('div');
         errorDiv.className = 'alert alert-danger alert-dismissible fade show';
         errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
@@ -63,7 +63,7 @@ var loadAdminMenuNew = function() {
         closeBtn.setAttribute('data-bs-dismiss', 'alert');
         errorDiv.appendChild(closeBtn);
         alertDiv.appendChild(errorDiv);
-        
+
         submitBtn.disabled = false;
         submitBtn.textContent = 'บันทึกเมนู';
         return;

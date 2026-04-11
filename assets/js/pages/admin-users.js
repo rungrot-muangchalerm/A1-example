@@ -1,4 +1,4 @@
-var loadAdminUsers = function() {
+var loadAdminUsers = function () {
   var shell = window.AppShell;
   var root = document.getElementById('admin-users-root');
   if (!root) return;
@@ -99,7 +99,7 @@ var loadAdminUsers = function() {
         deactivateBtn.setAttribute('data-user-id', user.id);
         deactivateBtn.addEventListener('click', function () {
           if (!confirm('ต้องการปิดใช้งานผู้ใช้นี้?')) return;
-          
+
           fetch('/api/admin/users/deactivate', {
             credentials: 'include',
             method: 'POST',
