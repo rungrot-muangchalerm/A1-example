@@ -115,7 +115,7 @@
   </footer>
 
   <script>
-    window.__APP_CONTEXT__ = JSON.parse('<%- JSON.stringify({currentUser: currentUser || null, appConfig: appConfig || {}, currentPath: currentPath || "", query: query || {}, pageData: pageData || {}, alert: alert || null}).replace(/\\/g, "\\\\").replace(/'/g, "\\'") %>');
+    window.__APP_CONTEXT__ = JSON.parse(atob('<%- Buffer.from(JSON.stringify({currentUser: currentUser || null, appConfig: appConfig || {}, currentPath: currentPath || "", query: query || {}, pageData: pageData || {}, alert: alert || null})).toString('base64') %>'));
 
     // Show alert if exists
     (function() {
