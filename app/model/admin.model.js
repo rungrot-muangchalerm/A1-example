@@ -1,4 +1,4 @@
-const db = require('./base.data');
+const db = require('./base.model');
 
 module.exports = {
   listUsers: async (internalOnly = false) => {

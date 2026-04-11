@@ -9,14 +9,16 @@ var loadCustomerHistory = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (!result.ok) {
-      shell.showInlineAlert(root, 'danger', result.message || 'โหลดประวัติออเดอร์ไม่สำเร็จ');
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (!data.response.ok) {
+      shell.showInlineAlert(root, 'danger', data.result.message || 'โหลดประวัติออเดอร์ไม่สำเร็จ');
       return;
     }
 
-    var orders = result.data?.orders || [];
+    var orders = data.result.data?.orders || [];
 
     shell.setHtml(root, `
       <section class="card form-card">

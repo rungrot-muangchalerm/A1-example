@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const appConfig = require('../config/app.config');
-const adminData = require('../data/admin.data');
-const authData = require('../data/auth.data');
+const adminData = require('../model/admin.model');
+const authData = require('../model/auth.model');
 const { saveUpload } = require('../function/file.helper');
 const { toNumber, roundMoney } = require('../function/order.helper');
 

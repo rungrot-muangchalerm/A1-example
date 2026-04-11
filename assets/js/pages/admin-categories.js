@@ -31,21 +31,23 @@ var loadAdminCategories = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
     clearContent();
 
-    if (!result.ok) {
+    if (!data.response.ok) {
       var errorFragment = cloneTemplate('categories-error-template');
       if (errorFragment) {
         var msgEl = errorFragment.querySelector('.message');
-        if (msgEl) msgEl.textContent = result.message || 'โหลดข้อมูลหมวดหมู่ไม่สำเร็จ';
+        if (msgEl) msgEl.textContent = data.result.message || 'โหลดข้อมูลหมวดหมู่ไม่สำเร็จ';
         root.appendChild(errorFragment);
       }
       return;
     }
 
-    var categories = result.data?.categories || [];
+    var categories = data.result.data?.categories || [];
 
     if (categories.length === 0) {
       var emptyFragment = cloneTemplate('categories-empty-template');

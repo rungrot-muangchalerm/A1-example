@@ -22,23 +22,25 @@ var loadCustomerMenu = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (!result.ok) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (!data.response.ok) {
       shell.setHtml(root, `
         <div class="alert alert-danger" role="alert">
-          ${shell.escapeHtml(result.message || 'โหลดเมนูไม่สำเร็จ กรุณาลองใหม่')}
+          ${shell.escapeHtml(data.result.message || 'โหลดเมนูไม่สำเร็จ กรุณาลองใหม่')}
         </div>
       `);
       return;
     }
 
-    var data = result.data || {};
+    var resultData = data.result.data || {};
     var currentUser = shell.context.currentUser || {};
 
     // Build menu HTML
     var menuHtml = '';
-    (data.groupedMenu || []).forEach(function (group) {
+    (resultData.groupedMenu || []).forEach(function (group) {
       menuHtml += `
         <div class="mb-4">
           <h3 class="h5 fw-bold mb-3">${shell.escapeHtml(group.categoryName)}</h3>
@@ -71,10 +73,10 @@ var loadCustomerMenu = function() {
 
     // Build orders HTML
     var ordersHtml = '';
-    if (data.orders && data.orders.length) {
+    if (resultData.orders && resultData.orders.length) {
       ordersHtml = `
         <div class="row g-3">
-          ${data.orders.map(function (order) {
+          ${resultData.orders.map(function (order) {
             return `
               <div class="col-12">
                 <div class="card border-0 shadow-sm">
@@ -139,8 +141,8 @@ var loadCustomerMenu = function() {
                     <label class="form-label">โต๊ะ <small class="text-muted">(เฉพาะทานที่ร้าน)</small></label>
                     <select class="form-select" name="table_id" id="customer-menu-table">
                       <option value="">ไม่ระบุโต๊ะ</option>
-                      ${(data.tables || []).map(function (table) {
-                        return `<option value="${table.id}" ${table.is_occupied ? 'disabled' : ''} ${data.preselectedTable && String(data.preselectedTable.id) === String(table.id) ? 'selected' : ''}>โต๊ะ ${shell.escapeHtml(table.table_number)} ${table.is_occupied ? '(ไม่ว่าง)' : ''}</option>`;
+                      ${(resultData.tables || []).map(function (table) {
+                        return `<option value="${table.id}" ${table.is_occupied ? 'disabled' : ''} ${resultData.preselectedTable && String(resultData.preselectedTable.id) === String(table.id) ? 'selected' : ''}>โต๊ะ ${shell.escapeHtml(table.table_number)} ${table.is_occupied ? '(ไม่ว่าง)' : ''}</option>`;
                       }).join('')}
                     </select>
                   </div>
@@ -208,7 +210,7 @@ var loadCustomerMenu = function() {
               <div class="mb-4">
                 <div class="d-flex flex-wrap gap-2" id="category-filters">
                   <button class="btn btn-primary btn-sm active" data-filter="all">ทั้งหมด</button>
-                  ${(data.groupedMenu || []).map(function (group) {
+                  ${(resultData.groupedMenu || []).map(function (group) {
                     return `<button class="btn btn-outline-secondary btn-sm" data-filter="${shell.escapeHtml(group.categoryName)}">${shell.escapeHtml(group.categoryName)}</button>`;
                   }).join('')}
                 </div>

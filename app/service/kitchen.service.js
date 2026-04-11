@@ -1,6 +1,6 @@
 const appConfig = require('../config/app.config');
-const db = require('../data/base.data');
-const orderData = require('../data/order.data');
+const db = require('../model/base.model');
+const orderData = require('../model/order.model');
 const orderService = require('./order.service');
 
 function buildActorLabel(actor) {

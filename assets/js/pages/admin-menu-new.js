@@ -22,10 +22,12 @@ var loadAdminMenuNew = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (result.ok && result.data?.categories) {
-      result.data.categories.forEach(function (cat) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (data.response.ok && data.result.data?.categories) {
+      data.result.data.categories.forEach(function (cat) {
         var option = document.createElement('option');
         option.value = cat.id;
         option.textContent = cat.name;

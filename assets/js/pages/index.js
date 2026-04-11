@@ -35,23 +35,25 @@ var loadIndexMenu = function () {
   fetch('/api/menu', {
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
     clearContent();
 
-    if (!result.ok) {
+    if (!data.response.ok) {
       var errorFragment = cloneTemplate('menu-error-template');
       if (errorFragment) {
         var msgSpan = errorFragment.querySelector('.message');
         if (msgSpan) {
-          msgSpan.textContent = result.message || 'โหลดเมนูไม่สำเร็จ';
+          msgSpan.textContent = data.result.message || 'โหลดเมนูไม่สำเร็จ';
         }
         root.appendChild(errorFragment);
       }
       return;
     }
 
-    var menuItems = result.data?.menuItems || [];
+    var menuItems = data.result.data?.menuItems || [];
     var displayItems = menuItems.slice(0, 4);
 
     if (displayItems.length === 0) {

@@ -24,23 +24,25 @@ var loadOrdersDetail = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (!result.ok) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (!data.response.ok) {
       shell.setHtml(root, `
         <div class="alert alert-danger" role="alert">
-          ${shell.escapeHtml(result.message || 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ')}
+          ${shell.escapeHtml(data.result.message || 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ')}
         </div>
       `);
       return;
     }
 
-    var data = result.data || {};
-    var order = data.order || {};
-    var items = data.items || [];
-    var logs = data.logs || [];
-    var menuItems = data.menuItems || [];
-    var payment = data.payment || null;
+    var resultData = data.result.data || {};
+    var order = resultData.order || {};
+    var items = resultData.items || [];
+    var logs = resultData.logs || [];
+    var menuItems = resultData.menuItems || [];
+    var payment = resultData.payment || null;
     var currentUser = shell.context.currentUser || {};
     var editable = order.status === 'open' && order.payment_status !== 'paid';
     var allowAfterSubmitCancel = ['admin', 'staff', 'cashier'].includes(currentUser.role);
@@ -70,7 +72,7 @@ var loadOrdersDetail = function() {
               <div class="row g-3 mt-2">
                 <div class="col-md-4"><span class="text-muted">โต๊ะ:</span> <strong>${order.table_number ? shell.escapeHtml(order.table_number) : '-'}</strong></div>
                 <div class="col-md-4"><span class="text-muted">ผู้ติดต่อ:</span> <strong>${shell.escapeHtml(order.contact_name || order.customer_display_name || '-')}</strong></div>
-                <div class="col-md-4"><span class="text-muted">เบอร์โทร:</span> <strong>${shell.escapeHtml(order.contact_phone || order.customer_phone || '-')}</strong></div>
+                <div class="col-md-4"><span class="text-muted">เบอร์โทร:</span> <strong>${shell.escapeHtml(order.contact_phone || '-')}</strong></div>
               </div>
             </div>
           </div>

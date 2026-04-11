@@ -18,18 +18,20 @@ var loadOrdersNew = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (!result.ok) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (!data.response.ok) {
       shell.setHtml(root, `
         <div class="alert alert-danger" role="alert">
-          ${shell.escapeHtml(result.message || 'โหลดข้อมูลไม่สำเร็จ')}
+          ${shell.escapeHtml(data.result.message || 'โหลดข้อมูลไม่สำเร็จ')}
         </div>
       `);
       return;
     }
 
-    var tables = result.data?.tables || [];
+    var tables = data.result.data?.tables || [];
 
     shell.setHtml(root, `
       <div class="row justify-content-center">

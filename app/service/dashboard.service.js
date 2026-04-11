@@ -1,5 +1,5 @@
 const appConfig = require('../config/app.config');
-const dashboardData = require('../data/dashboard.data');
+const dashboardData = require('../model/dashboard.model');
 
 const quickLinks = {
   admin: [

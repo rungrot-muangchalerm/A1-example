@@ -122,14 +122,16 @@
         credentials: 'include',
         method: 'POST',
       }).then(function (res) {
-        return res.json();
-      }).then(function (result) {
-        if (result.ok) {
-          window.location.href = '/?success=' + encodeURIComponent(result.message || 'ออกจากระบบเรียบร้อยแล้ว');
+        return res.json().then(function (result) {
+          return { response: res, result: result };
+        });
+      }).then(function (data) {
+        if (data.response.ok) {
+          window.location.href = '/?success=' + encodeURIComponent(data.result.message || 'ออกจากระบบเรียบร้อยแล้ว');
           return;
         }
 
-        window.location.href = '/?error=' + encodeURIComponent(result.message || 'เกิดข้อผิดพลาดในการออกจากระบบ');
+        window.location.href = '/?error=' + encodeURIComponent(data.result.message || 'เกิดข้อผิดพลาดในการออกจากระบบ');
       });
     });
   }

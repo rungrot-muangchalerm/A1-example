@@ -22,19 +22,21 @@ var loadKitchen = function() {
       credentials: 'include',
       method: 'GET',
     }).then(function (res) {
-      return res.json();
-    }).then(function (result) {
-      if (!result.ok) {
+      return res.json().then(function (result) {
+        return { response: res, result: result };
+      });
+    }).then(function (data) {
+      if (!data.response.ok) {
         shell.setHtml(root, `
           <div class="alert alert-danger" role="alert">
-            ${shell.escapeHtml(result.message || 'โหลดคิวครัวไม่สำเร็จ')}
+            ${shell.escapeHtml(data.result.message || 'โหลดคิวครัวไม่สำเร็จ')}
           </div>
         `);
         return;
       }
 
-      var data = result.data || {};
-      var items = data.items || [];
+      var resultData = data.result.data || {};
+      var items = resultData.items || [];
 
       // Group by status
       var waitingItems = items.filter(function(i) { return i.kitchen_status === 'waiting'; });
@@ -253,12 +255,14 @@ var loadKitchen = function() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: status })
     }).then(function(res) {
-      return res.json();
-    }).then(function(result) {
-      if (!result.ok) {
+      return res.json().then(function(result) {
+        return { response: res, result: result };
+      });
+    }).then(function(data) {
+      if (!data.response.ok) {
         var alertDiv = document.createElement('div');
         alertDiv.className = 'alert alert-danger alert-dismissible fade show';
-        alertDiv.innerHTML = `${shell.escapeHtml(result.message || 'อัปเดตสถานะไม่สำเร็จ')} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+        alertDiv.innerHTML = `${shell.escapeHtml(data.result.message || 'อัปเดตสถานะไม่สำเร็จ')} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
         document.getElementById('kitchen-alert').appendChild(alertDiv);
         return;
       }

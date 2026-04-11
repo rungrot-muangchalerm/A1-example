@@ -15,18 +15,20 @@ var loadCustomerOrderDetail = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (!result.ok) {
-      shell.showInlineAlert(root, 'danger', result.message || 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ');
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (!data.response.ok) {
+      shell.showInlineAlert(root, 'danger', data.result.message || 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ');
       return;
     }
 
-    var data = result.data || {};
-    var order = data.order || {};
-    var items = data.items || [];
-    var menuItems = data.menuItems || [];
-    var logs = data.logs || [];
+    var resultData = data.result.data || {};
+    var order = resultData.order || {};
+    var items = resultData.items || [];
+    var menuItems = resultData.menuItems || [];
+    var logs = resultData.logs || [];
     var currentUser = shell.context.currentUser || {};
     var editable = order.status === 'open' && order.payment_status !== 'paid';
     var activeItems = items.filter(function (item) {

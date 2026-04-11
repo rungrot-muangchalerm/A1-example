@@ -1,4 +1,4 @@
-const db = require('./base.data');
+const db = require('./base.model');
 
 function buildDateFilter(column, filters = {}) {
   const conditions = [];

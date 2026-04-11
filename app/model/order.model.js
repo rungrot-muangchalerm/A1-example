@@ -1,4 +1,4 @@
-const db = require('./base.data');
+const db = require('./base.model');
 
 function mapRunner(connection) {
   if (!connection) {

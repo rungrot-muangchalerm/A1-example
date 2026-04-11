@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const appConfig = require('../config/app.config');
-const authData = require('../data/auth.data');
+const authData = require('../model/auth.model');
 
 function sanitizeUsername(username) {
   return String(username || '').trim();

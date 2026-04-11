@@ -37,21 +37,23 @@ var loadAdminMenu = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
     clearContent();
 
-    if (!result.ok) {
+    if (!data.response.ok) {
       var errorFragment = cloneTemplate('menu-error-template');
       if (errorFragment) {
         var msgEl = errorFragment.querySelector('.message');
-        if (msgEl) msgEl.textContent = result.message || 'โหลดข้อมูลเมนูไม่สำเร็จ';
+        if (msgEl) msgEl.textContent = data.result.message || 'โหลดข้อมูลเมนูไม่สำเร็จ';
         root.appendChild(errorFragment);
       }
       return;
     }
 
-    var menuItems = result.data?.menuItems || [];
+    var menuItems = data.result.data?.menuItems || [];
 
     if (menuItems.length === 0) {
       var emptyFragment = cloneTemplate('menu-empty-template');

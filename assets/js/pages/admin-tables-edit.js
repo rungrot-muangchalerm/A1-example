@@ -30,14 +30,16 @@ var loadAdminTablesEdit = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (!result.ok) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (!data.response.ok) {
       root.innerHTML = '<div class="alert alert-danger">โหลดข้อมูลไม่สำเร็จ</div>';
       return;
     }
 
-    var tables = result.data?.tables || [];
+    var tables = data.result.data?.tables || [];
     var table = tables.find(function (t) { return String(t.id) === String(tableId); });
     
     if (!table) {

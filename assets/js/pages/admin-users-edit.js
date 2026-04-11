@@ -43,15 +43,17 @@ var loadAdminUsersEdit = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (!result.ok) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (!data.response.ok) {
       showError('โหลดข้อมูลไม่สำเร็จ');
       return;
     }
 
-    var users = result.data?.users || [];
-    var roles = result.data?.roles || [];
+    var users = data.result.data?.users || [];
+    var roles = data.result.data?.roles || [];
     var user = users.find(function (u) { return String(u.id) === String(userId); });
     
     if (!user) {

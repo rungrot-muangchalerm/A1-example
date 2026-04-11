@@ -27,10 +27,12 @@ var loadAdminUsersNew = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (result.ok && result.data?.roles) {
-      result.data.roles.forEach(function (role) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (data.response.ok && data.result.data?.roles) {
+      data.result.data.roles.forEach(function (role) {
         var option = document.createElement('option');
         option.value = role.name;
         option.textContent = role.display_name;

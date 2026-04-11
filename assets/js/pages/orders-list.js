@@ -32,20 +32,22 @@ var loadOrdersList = function() {
       credentials: 'include',
       method: 'GET',
     }).then(function (res) {
-      return res.json();
-    }).then(function (result) {
-      if (!result.ok) {
+      return res.json().then(function (result) {
+        return { response: res, result: result };
+      });
+    }).then(function (data) {
+      if (!data.response.ok) {
         shell.setHtml(root, `
           <div class="alert alert-danger" role="alert">
-            ${shell.escapeHtml(result.message || 'โหลดรายการออเดอร์ไม่สำเร็จ')}
+            ${shell.escapeHtml(data.result.message || 'โหลดรายการออเดอร์ไม่สำเร็จ')}
           </div>
         `);
         return;
       }
 
-      var data = result.data || {};
-      var orders = data.orders || [];
-      var pagination = data.pagination || {};
+      var resultData = data.result.data || {};
+      var orders = resultData.orders || [];
+      var pagination = resultData.pagination || {};
 
       shell.setHtml(root, `
         <!-- Filters -->

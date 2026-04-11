@@ -30,14 +30,16 @@ var loadAdminCategoriesEdit = function() {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (!result.ok) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (!data.response.ok) {
       root.innerHTML = '<div class="alert alert-danger">โหลดข้อมูลไม่สำเร็จ</div>';
       return;
     }
 
-    var categories = result.data?.categories || [];
+    var categories = data.result.data?.categories || [];
     var category = categories.find(function (c) { return String(c.id) === String(categoryId); });
     
     if (!category) {

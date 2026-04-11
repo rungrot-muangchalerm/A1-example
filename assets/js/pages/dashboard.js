@@ -18,20 +18,22 @@ var loadDashboard = function () {
     credentials: 'include',
     method: 'GET',
   }).then(function (res) {
-    return res.json();
-  }).then(function (result) {
-    if (!result.ok) {
+    return res.json().then(function (result) {
+      return { response: res, result: result };
+    });
+  }).then(function (data) {
+    if (!data.response.ok) {
       shell.setHtml(root, `
         <div class="alert alert-danger" role="alert">
-          ${shell.escapeHtml(result.message || 'โหลดข้อมูลไม่สำเร็จ')}
+          ${shell.escapeHtml(data.result.message || 'โหลดข้อมูลไม่สำเร็จ')}
         </div>
       `);
       return;
     }
 
-    var data = result.data || {};
-    var stats = data.stats || {};
-    var recentOrders = data.recentOrders || [];
+    var resultData = data.result.data || {};
+    var stats = resultData.stats || {};
+    var recentOrders = resultData.recentOrders || [];
     var currentUser = shell.context.currentUser || {};
 
     var roleGreetings = {

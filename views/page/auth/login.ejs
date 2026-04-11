@@ -70,15 +70,17 @@ loginForm.addEventListener('submit', function(event) {
     })
   })
   .then(function(response) {
-    return response.json();
+    return response.json().then(function(result) {
+      return { response: response, result: result };
+    });
   })
-  .then(function(result) {
-    if (result.ok && result.data.redirect_to) {
+  .then(function(data) {
+    if (data.response.ok && data.result.data && data.result.data.redirect_to) {
       // ถ้าสำเร็จ ให้ redirect ไปหน้าที่ backend บอกมา
-      window.location.href = result.data.redirect_to;
+      window.location.href = data.result.data.redirect_to;
     } else {
       // ถ้าไม่สำเร็จ แสดง error
-      alert(result.message || 'เข้าสู่ระบบไม่สำเร็จ');
+      alert(data.result.message || 'เข้าสู่ระบบไม่สำเร็จ');
       loginBtn.disabled = false;
       loginBtn.innerHTML = 'เข้าสู่ระบบ';
     }

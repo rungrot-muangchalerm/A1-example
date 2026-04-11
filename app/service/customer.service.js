@@ -1,5 +1,5 @@
-const adminData = require('../data/admin.data');
-const orderData = require('../data/order.data');
+const adminData = require('../model/admin.model');
+const orderData = require('../model/order.model');
 const orderService = require('./order.service');
 
 function groupMenuItems(menuItems) {

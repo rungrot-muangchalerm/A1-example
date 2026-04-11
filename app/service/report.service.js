@@ -1,4 +1,4 @@
-const reportData = require('../data/report.data');
+const reportData = require('../model/report.model');
 
 module.exports = {
   getReportData: async (filters = {}) => {
