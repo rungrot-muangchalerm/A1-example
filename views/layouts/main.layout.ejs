@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +8,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <link rel="stylesheet" href="/assets/css/app.css">
 </head>
+
 <body class="bg-light min-vh-100 d-flex flex-column">
   <%
     const navLinks = [];
@@ -37,7 +39,7 @@
       }
     }
   %>
-  
+
   <!-- Navigation -->
   <nav class="navbar navbar-expand-lg bg-dark navbar-dark sticky-top shadow">
     <div class="container">
@@ -50,26 +52,26 @@
       <div class="collapse navbar-collapse" id="main-nav">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <% navLinks.forEach((item) => { %>
-            <li class="nav-item">
-              <a class="nav-link <%= currentPath === item.href || currentPath.startsWith(item.href + '/') ? 'active' : '' %>" href="<%= item.href %>">
-                <%= item.label %>
-              </a>
-            </li>
+          <li class="nav-item">
+            <a class="nav-link <%= currentPath === item.href || currentPath.startsWith(item.href + '/') ? 'active' : '' %>" href="<%= item.href %>">
+              <%= item.label %>
+            </a>
+          </li>
           <% }) %>
         </ul>
         <div class="d-flex align-items-center gap-2">
           <% if (currentUser) { %>
-            <span class="small text-white-50 d-none d-lg-inline">
-              <strong><%= currentUser.display_name %></strong>
-              <span class="ms-1">(<%= appConfig.roleLabels[currentUser.role] || currentUser.role %>)</span>
-            </span>
-            <button class="btn btn-outline-light btn-sm" type="button" data-logout-button>
-              ออกจากระบบ
-            </button>
+          <span class="small text-white-50 d-none d-lg-inline">
+            <strong><%= currentUser.display_name %></strong>
+            <span class="ms-1">(<%= appConfig.roleLabels[currentUser.role] || currentUser.role %>)</span>
+          </span>
+          <button class="btn btn-outline-light btn-sm" type="button" data-logout-button>
+            ออกจากระบบ
+          </button>
           <% } else { %>
-            <!-- Login เดียวสำหรับทุกคน -->
-            <a class="btn btn-light btn-sm" href="/login">เข้าสู่ระบบ</a>
-            <a class="btn btn-outline-light btn-sm" href="/register">สมัครสมาชิก</a>
+          <!-- Login เดียวสำหรับทุกคน -->
+          <a class="btn btn-light btn-sm" href="/login">เข้าสู่ระบบ</a>
+          <a class="btn btn-outline-light btn-sm" href="/register">สมัครสมาชิก</a>
           <% } %>
         </div>
       </div>
@@ -113,15 +115,8 @@
   </footer>
 
   <script>
-    window.__APP_CONTEXT__ = {
-      currentUser: <%- JSON.stringify(currentUser || null) %>,
-      appConfig: <%- JSON.stringify(appConfig || {}) %>,
-      currentPath: <%- JSON.stringify(currentPath || '') %>,
-      query: <%- JSON.stringify(query || {}) %>,
-      pageData: <%- JSON.stringify(pageData || {}) %>,
-      alert: <%- JSON.stringify(alert || null) %>
-    };
-    
+    window.__APP_CONTEXT__ = JSON.parse('<%- JSON.stringify({currentUser: currentUser || null, appConfig: appConfig || {}, currentPath: currentPath || "", query: query || {}, pageData: pageData || {}, alert: alert || null}).replace(/\\/g, "\\\\").replace(/'/g, "\\'") %>');
+
     // Show alert if exists
     (function() {
       var alertData = window.__APP_CONTEXT__.alert;
@@ -135,4 +130,5 @@
   <script src="/assets/js/app-shell.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
 </body>
+
 </html>
