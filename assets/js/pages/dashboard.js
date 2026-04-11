@@ -3,16 +3,15 @@ var loadDashboard = function () {
   var root = document.getElementById('dashboard-root');
   if (!root) return;
 
-  shell.setHtml(root, `
-    <div class="d-flex justify-content-center py-5">
-      <div class="text-center">
-        <div class="spinner-border text-primary" role="status">
-          <span class="visually-hidden">กำลังโหลด...</span>
-        </div>
-        <p class="mt-3 text-muted">กำลังโหลดข้อมูลแดชบอร์ด...</p>
-      </div>
-    </div>
-  `);
+  function cloneTemplate(id) {
+    var tpl = document.getElementById(id);
+    if (!tpl) return null;
+    return tpl.content.cloneNode(true);
+  }
+
+  function clearContent() {
+    root.innerHTML = '';
+  }
 
   fetch('/api/dashboard/summary', {
     credentials: 'include',
@@ -22,12 +21,15 @@ var loadDashboard = function () {
       return { response: res, result: result };
     });
   }).then(function (data) {
+    clearContent();
+
     if (!data.response.ok) {
-      shell.setHtml(root, `
-        <div class="alert alert-danger" role="alert">
-          ${shell.escapeHtml(data.result.message || 'โหลดข้อมูลไม่สำเร็จ')}
-        </div>
-      `);
+      var errorFragment = cloneTemplate('dashboard-error-template');
+      if (errorFragment) {
+        var msgEl = errorFragment.querySelector('.message');
+        if (msgEl) msgEl.textContent = data.result.message || 'โหลดข้อมูลไม่สำเร็จ';
+        root.appendChild(errorFragment);
+      }
       return;
     }
 
@@ -46,187 +48,107 @@ var loadDashboard = function () {
 
     var greeting = roleGreetings[currentUser.role] || 'ยินดีต้อนรับ';
 
-    shell.setHtml(root, `
-      <div class="card bg-primary text-white mb-4 border-0">
-        <div class="card-body p-4">
-          <div class="row align-items-center">
-            <div class="col-lg-8">
-              <h2 class="h4 fw-bold mb-2">${greeting}</h2>
-              <p class="mb-0 opacity-75">${shell.escapeHtml(currentUser.display_name || '')} - ร้านอาหารบ้านสวน พร้อมให้บริการคุณ</p>
-            </div>
-            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-              <div class="d-inline-block text-center">
-                <div class="display-5">&#127860;</div>
-                <small class="opacity-75">อร่อยทุกเมนู<br>สดใหม่ทุกวัน</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    var welcomeFragment = cloneTemplate('dashboard-welcome-template');
+    if (welcomeFragment) {
+      var greetingEl = welcomeFragment.querySelector('.greeting');
+      var userInfoEl = welcomeFragment.querySelector('.user-info');
+      if (greetingEl) greetingEl.textContent = greeting;
+      if (userInfoEl) userInfoEl.textContent = shell.escapeHtml(currentUser.display_name || '') + ' - ร้านอาหารบ้านสวน พร้อมให้บริการคุณ';
+      root.appendChild(welcomeFragment);
+    }
 
-      <div class="row g-3 mb-4">
-        ${currentUser.role === 'customer' ? `
-          <div class="col-6 col-md-3">
-            <a href="/customer/menu" class="card h-100 text-center p-3 text-decoration-none border-primary border-2">
-              <div class="display-5 mb-2">&#127836;</div>
-              <div class="fw-bold text-dark">สั่งอาหาร</div>
-            </a>
-          </div>
-          <div class="col-6 col-md-3">
-            <a href="/customer/orders" class="card h-100 text-center p-3 text-decoration-none border-success border-2">
-              <div class="display-5 mb-2">&#128220;</div>
-              <div class="fw-bold text-dark">ประวัติ</div>
-            </a>
-          </div>
-        ` : ''}
-        
-        ${['admin', 'staff', 'cashier'].includes(currentUser.role) ? `
-          <div class="col-6 col-md-3">
-            <a href="/orders/new" class="card h-100 text-center p-3 text-decoration-none border-primary border-2">
-              <div class="display-5 mb-2">&#10133;</div>
-              <div class="fw-bold text-dark">เปิดออเดอร์</div>
-            </a>
-          </div>
-          <div class="col-6 col-md-3">
-            <a href="/orders" class="card h-100 text-center p-3 text-decoration-none border-info border-2">
-              <div class="display-5 mb-2">&#128269;</div>
-              <div class="fw-bold text-dark">ค้นหาออเดอร์</div>
-            </a>
-          </div>
-        ` : ''}
-        
-        ${['admin', 'kitchen', 'staff'].includes(currentUser.role) ? `
-          <div class="col-6 col-md-3">
-            <a href="/kitchen" class="card h-100 text-center p-3 text-decoration-none border-warning border-2">
-              <div class="display-5 mb-2">&#128293;</div>
-              <div class="fw-bold text-dark">ครัว</div>
-            </a>
-          </div>
-        ` : ''}
-        
-        ${['admin', 'cashier'].includes(currentUser.role) ? `
-          <div class="col-6 col-md-3">
-            <a href="/reports" class="card h-100 text-center p-3 text-decoration-none border-success border-2">
-              <div class="display-5 mb-2">&#128202;</div>
-              <div class="fw-bold text-dark">รายงาน</div>
-            </a>
-          </div>
-        ` : ''}
-        
-        ${currentUser.role === 'admin' ? `
-          <div class="col-6 col-md-3">
-            <a href="/admin/menu" class="card h-100 text-center p-3 text-decoration-none border-danger border-2">
-              <div class="display-5 mb-2">&#127860;</div>
-              <div class="fw-bold text-dark">จัดการเมนู</div>
-            </a>
-          </div>
-        ` : ''}
-      </div>
+    var actionsFragment = cloneTemplate('dashboard-actions-template');
+    if (actionsFragment) {
+      if (currentUser.role === 'customer') {
+        var customerMenu = actionsFragment.querySelector('.action-customer-menu');
+        var customerHistory = actionsFragment.querySelector('.action-customer-history');
+        if (customerMenu) customerMenu.style.display = 'block';
+        if (customerHistory) customerHistory.style.display = 'block';
+      }
+      if (['admin', 'staff', 'cashier'].includes(currentUser.role)) {
+        var ordersNew = actionsFragment.querySelector('.action-orders-new');
+        var ordersList = actionsFragment.querySelector('.action-orders-list');
+        if (ordersNew) ordersNew.style.display = 'block';
+        if (ordersList) ordersList.style.display = 'block';
+      }
+      if (['admin', 'kitchen', 'staff'].includes(currentUser.role)) {
+        var kitchen = actionsFragment.querySelector('.action-kitchen');
+        if (kitchen) kitchen.style.display = 'block';
+      }
+      if (['admin', 'cashier'].includes(currentUser.role)) {
+        var reports = actionsFragment.querySelector('.action-reports');
+        if (reports) reports.style.display = 'block';
+      }
+      if (currentUser.role === 'admin') {
+        var adminMenu = actionsFragment.querySelector('.action-admin-menu');
+        if (adminMenu) adminMenu.style.display = 'block';
+      }
+      root.appendChild(actionsFragment);
+    }
 
-      ${stats ? `
-        <h5 class="fw-bold mb-3">สรุปวันนี้</h5>
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-md-3">
-            <div class="card border-primary border-2">
-              <div class="card-body text-center">
-                <div class="display-5 fw-bold text-primary">${stats.todayOrders || 0}</div>
-                <div class="text-muted small">ออเดอร์วันนี้</div>
-              </div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card border-success border-2">
-              <div class="card-body text-center">
-                <div class="display-5 fw-bold text-success">${shell.formatMoney(stats.todayRevenue || 0)}</div>
-                <div class="text-muted small">รายได้วันนี้</div>
-              </div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card border-warning border-2">
-              <div class="card-body text-center">
-                <div class="display-5 fw-bold text-warning">${stats.pendingOrders || 0}</div>
-                <div class="text-muted small">ออเดอร์รอดำเนินการ</div>
-              </div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card border-info border-2">
-              <div class="card-body text-center">
-                <div class="display-5 fw-bold text-info">${stats.activeTables || 0}</div>
-                <div class="text-muted small">โต๊ะที่ใช้งาน</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      ` : ''}
+    if (stats && ['admin', 'staff', 'cashier', 'kitchen'].includes(currentUser.role)) {
+      var statsFragment = cloneTemplate('dashboard-stats-template');
+      if (statsFragment) {
+        var ordersEl = statsFragment.querySelector('.stat-orders');
+        var revenueEl = statsFragment.querySelector('.stat-revenue');
+        var pendingEl = statsFragment.querySelector('.stat-pending');
+        var tablesEl = statsFragment.querySelector('.stat-tables');
+        if (ordersEl) ordersEl.textContent = stats.todayOrders || 0;
+        if (revenueEl) revenueEl.textContent = shell.formatMoney(stats.todayRevenue || 0);
+        if (pendingEl) pendingEl.textContent = stats.pendingOrders || 0;
+        if (tablesEl) tablesEl.textContent = stats.activeTables || 0;
+        root.appendChild(statsFragment);
+      }
+    }
 
-      ${recentOrders.length > 0 ? `
-        <div class="card shadow-sm">
-          <div class="card-header d-flex justify-content-between align-items-center bg-white">
-            <h5 class="fw-bold mb-0">ออเดอร์ล่าสุด</h5>
-            <a href="/orders" class="btn btn-sm btn-outline-primary">ดูทั้งหมด</a>
-          </div>
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th>เลขออเดอร์</th>
-                    <th>ประเภท</th>
-                    <th>สถานะ</th>
-                    <th>ยอดรวม</th>
-                    <th>เวลา</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${recentOrders.map(function (order) {
-      return `
-                      <tr>
-                        <td>
-                          <div class="fw-medium">${shell.escapeHtml(order.order_number)}</div>
-                          <small class="text-muted">${shell.escapeHtml(order.contact_name || '-')}</small>
-                        </td>
-                        <td>
-                          <span class="badge bg-light text-dark">
-                            ${shell.escapeHtml(shell.getLabel('orderTypeLabels', order.order_type))}
-                          </span>
-                          ${order.table_number ? '<br><small class="text-muted">โต๊ะ ' + shell.escapeHtml(order.table_number) + '</small>' : ''}
-                        </td>
-                        <td>
-                          <span class="badge ${shell.getOrderBadgeClass(order.status)}">
-                            ${shell.escapeHtml(shell.getLabel('orderStatusLabels', order.status))}
-                          </span>
-                        </td>
-                        <td>
-                          <strong class="text-primary">${shell.formatMoney(order.net_total)}</strong>
-                        </td>
-                        <td>
-                          <small class="text-muted">${shell.formatDateTime(order.opened_at)}</small>
-                        </td>
-                        <td>
-                          <a href="/orders/${order.id}" class="btn btn-sm btn-outline-primary">ดู</a>
-                        </td>
-                      </tr>
-                    `;
-    }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      ` : `
-        <div class="card shadow-sm">
-          <div class="card-body text-center py-5">
-            <div class="display-4 mb-3">&#128203;</div>
-            <h5 class="text-muted">ยังไม่มีออเดอร์</h5>
-            <p class="text-muted mb-3">เริ่มต้นด้วยการเปิดออเดอร์ใหม่</p>
-            <a href="/orders/new" class="btn btn-primary">เปิดออเดอร์</a>
-          </div>
-        </div>
-      `}
-    `);
+    if (recentOrders.length > 0) {
+      var ordersFragment = cloneTemplate('dashboard-orders-template');
+      if (ordersFragment) {
+        var tbody = ordersFragment.querySelector('.orders-tbody');
+        if (tbody) {
+          recentOrders.forEach(function (order) {
+            var rowFragment = cloneTemplate('dashboard-order-row-template');
+            if (rowFragment) {
+              var numberEl = rowFragment.querySelector('.order-number');
+              var contactEl = rowFragment.querySelector('.contact-name');
+              var typeEl = rowFragment.querySelector('.order-type');
+              var tableEl = rowFragment.querySelector('.table-number');
+              var statusEl = rowFragment.querySelector('.order-status');
+              var totalEl = rowFragment.querySelector('.order-total');
+              var timeEl = rowFragment.querySelector('.order-time');
+              var linkEl = rowFragment.querySelector('.order-link');
+
+              if (numberEl) numberEl.textContent = shell.escapeHtml(order.order_number);
+              if (contactEl) contactEl.textContent = shell.escapeHtml(order.contact_name || '-');
+              if (typeEl) typeEl.textContent = shell.escapeHtml(shell.getLabel('orderTypeLabels', order.order_type));
+              if (tableEl) {
+                if (order.table_number) {
+                  tableEl.style.display = 'inline';
+                  tableEl.textContent = 'โต๊ะ ' + shell.escapeHtml(order.table_number);
+                } else {
+                  tableEl.style.display = 'none';
+                }
+              }
+              if (statusEl) {
+                statusEl.className = 'badge order-status ' + shell.getOrderBadgeClass(order.status);
+                statusEl.textContent = shell.escapeHtml(shell.getLabel('orderStatusLabels', order.status));
+              }
+              if (totalEl) totalEl.textContent = shell.formatMoney(order.net_total);
+              if (timeEl) timeEl.textContent = shell.formatDateTime(order.opened_at);
+              if (linkEl) linkEl.href = '/orders/' + order.id;
+
+              tbody.appendChild(rowFragment);
+            }
+          });
+        }
+        root.appendChild(ordersFragment);
+      }
+    } else {
+      var emptyFragment = cloneTemplate('dashboard-empty-template');
+      if (emptyFragment) {
+        root.appendChild(emptyFragment);
+      }
+    }
   });
 };
 
