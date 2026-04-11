@@ -114,11 +114,11 @@
     </div>
   </footer>
 
+  <meta id="app-context" data-context="<%- Buffer.from(JSON.stringify({currentUser: currentUser || null, appConfig: appConfig || {}, currentPath: currentPath || '', query: query || {}, pageData: pageData || {}, alert: alert || null})).toString('base64') %>">
   <script>
-    window.__APP_CONTEXT__ = JSON.parse(atob('<%- Buffer.from(JSON.stringify({currentUser: currentUser || null, appConfig: appConfig || {}, currentPath: currentPath || "", query: query || {}, pageData: pageData || {}, alert: alert || null})).toString('base64') %>'));
-
-    // Show alert if exists
     (function() {
+      var el = document.getElementById('app-context');
+      window.__APP_CONTEXT__ = el ? JSON.parse(atob(el.getAttribute('data-context'))) : {};
       var alertData = window.__APP_CONTEXT__.alert;
       if (alertData && alertData.message) {
         setTimeout(function() {
