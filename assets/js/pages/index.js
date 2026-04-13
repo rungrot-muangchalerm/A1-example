@@ -1,10 +1,10 @@
 var loadIndexMenu = function () {
-  var shell = window.AppShell || {};
   var root = document.getElementById('index-menu-root');
   if (!root) return;
+  var currentUser = window.CURRENT_USER || null;
 
   // Check if user is logged in
-  var isLoggedIn = !!(shell.context && shell.context.currentUser);
+  var isLoggedIn = !!currentUser;
   var orderLink = isLoggedIn ? '/customer/menu' : '/login';
   var orderText = isLoggedIn ? 'สั่งเลย' : 'เข้าสู่ระบบ';
 
@@ -104,40 +104,4 @@ var loadIndexMenu = function () {
   });
 };
 
-// Show alert from query params (success/error)
-var showQueryAlert = function () {
-  var params = new URLSearchParams(window.location.search);
-  var success = params.get('success');
-  var error = params.get('error');
-  if (success) {
-    window.alert(success);
-    params.delete('success');
-    var newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
-    window.history.replaceState({}, '', newUrl);
-  }
-  if (error) {
-    window.alert(error);
-    params.delete('error');
-    var newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
-    window.history.replaceState({}, '', newUrl);
-  }
-};
-
-// Wait for AppShell to be ready
-if (window.AppShell) {
-  loadIndexMenu();
-  showQueryAlert();
-} else {
-  var checkInterval = setInterval(function () {
-    if (window.AppShell) {
-      clearInterval(checkInterval);
-      loadIndexMenu();
-      showQueryAlert();
-    }
-  }, 50);
-  setTimeout(function () {
-    clearInterval(checkInterval);
-    loadIndexMenu();
-    showQueryAlert();
-  }, 5000);
-}
+loadIndexMenu();

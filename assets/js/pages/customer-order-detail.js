@@ -1,7 +1,47 @@
 var loadCustomerOrderDetail = function () {
-  var shell = window.AppShell;
+  var appConfig = window.APP_CONFIG || {};
   var root = document.getElementById('customer-order-detail-root');
   if (!root) return;
+
+  function formatMoney(value) {
+    return new Intl.NumberFormat('th-TH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '-';
+    return new Date(value).toLocaleString('th-TH', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function getLabel(collectionName, value) {
+    var labels = appConfig[collectionName] || {};
+    return labels[value] || value || '-';
+  }
+
+  function getOrderBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'closed') return 'text-bg-dark';
+    if (status === 'paid' || status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    return 'text-bg-secondary';
+  }
+
+  function getKitchenBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'cooking') return 'text-bg-warning';
+    return 'text-bg-secondary';
+  }
 
   var orderId = window.location.pathname.split('/').filter(Boolean).pop();
   if (!orderId) {
@@ -41,7 +81,7 @@ var loadCustomerOrderDetail = function () {
     var items = resultData.items || [];
     var menuItems = resultData.menuItems || [];
     var logs = resultData.logs || [];
-    var currentUser = shell.context.currentUser || {};
+    var currentUser = window.CURRENT_USER || {};
     var editable = order.status === 'open' && order.payment_status !== 'paid';
     var activeItems = items.filter(function (item) {
       return item.kitchen_status !== 'cancelled';
@@ -66,11 +106,11 @@ var loadCustomerOrderDetail = function () {
     headerCard.className = 'card form-card mb-4';
     headerCard.innerHTML = '<div class="card-body"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><div><h1 class="h3 fw-bold mb-1 order-number"></h1><p class="muted-note mb-0 order-meta"></p></div><div class="order-status"></div></div><div class="row g-3"><div class="col-md-6"><strong>ผู้ติดต่อ:</strong> <span class="contact-name"></span></div><div class="col-md-6"><strong>เบอร์โทร:</strong> <span class="contact-phone"></span></div></div></div>';
     headerCard.querySelector('.order-number').textContent = order.order_number || '-';
-    headerCard.querySelector('.order-meta').textContent = shell.getLabel('orderTypeLabels', order.order_type) + ' | ' + shell.formatDateTime(order.opened_at);
+    headerCard.querySelector('.order-meta').textContent = getLabel('orderTypeLabels', order.order_type) + ' | ' + formatDateTime(order.opened_at);
 
     var statusBadge = document.createElement('span');
-    statusBadge.className = 'badge ' + shell.getOrderBadgeClass(order.status);
-    statusBadge.textContent = shell.getLabel('orderStatusLabels', order.status);
+    statusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
+    statusBadge.textContent = getLabel('orderStatusLabels', order.status);
     headerCard.querySelector('.order-status').appendChild(statusBadge);
 
     headerCard.querySelector('.contact-name').textContent = order.contact_name || currentUser.display_name || '-';
@@ -87,7 +127,7 @@ var loadCustomerOrderDetail = function () {
       menuItems.forEach(function (item) {
         var option = document.createElement('option');
         option.value = item.id;
-        option.textContent = item.category_name + ' | ' + item.name + ' | ' + shell.formatMoney(item.price);
+        option.textContent = item.category_name + ' | ' + item.name + ' | ' + formatMoney(item.price);
         menuSelect.appendChild(option);
       });
 
@@ -118,15 +158,15 @@ var loadCustomerOrderDetail = function () {
 
         var statusTd = document.createElement('td');
         var statusBadge = document.createElement('span');
-        statusBadge.className = 'badge ' + shell.getKitchenBadgeClass(item.kitchen_status);
-        statusBadge.textContent = shell.getLabel('kitchenStatusLabels', item.kitchen_status);
+        statusBadge.className = 'badge ' + getKitchenBadgeClass(item.kitchen_status);
+        statusBadge.textContent = getLabel('kitchenStatusLabels', item.kitchen_status);
         statusTd.appendChild(statusBadge);
         tr.appendChild(statusTd);
 
         var priceTd = document.createElement('td');
         priceTd.innerHTML = '<span class="item-qty-price"></span><div class="muted-note item-total"></div>';
-        priceTd.querySelector('.item-qty-price').textContent = item.quantity + ' x ' + shell.formatMoney(item.unit_price_snapshot);
-        priceTd.querySelector('.item-total').textContent = 'รวม ' + shell.formatMoney(item.line_total);
+        priceTd.querySelector('.item-qty-price').textContent = item.quantity + ' x ' + formatMoney(item.unit_price_snapshot);
+        priceTd.querySelector('.item-total').textContent = 'รวม ' + formatMoney(item.line_total);
         tr.appendChild(priceTd);
 
         var actionTd = document.createElement('td');
@@ -168,11 +208,11 @@ var loadCustomerOrderDetail = function () {
     var summaryCard = document.createElement('div');
     summaryCard.className = 'card form-card mb-4';
     summaryCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">สรุปราคา</h2><div class="d-flex justify-content-between mb-2"><span>Subtotal</span><strong class="subtotal"></strong></div><div class="d-flex justify-content-between mb-2"><span>Discount</span><strong class="discount"></strong></div><div class="d-flex justify-content-between mb-2"><span>Service</span><strong class="service"></strong></div><div class="d-flex justify-content-between mb-2"><span>VAT</span><strong class="vat"></strong></div><hr><div class="d-flex justify-content-between h5 mb-0"><span>Net Total</span><strong class="net-total"></strong></div></div>';
-    summaryCard.querySelector('.subtotal').textContent = shell.formatMoney(order.subtotal);
-    summaryCard.querySelector('.discount').textContent = shell.formatMoney(order.discount_amount);
-    summaryCard.querySelector('.service').textContent = shell.formatMoney(order.service_amount);
-    summaryCard.querySelector('.vat').textContent = shell.formatMoney(order.vat_amount);
-    summaryCard.querySelector('.net-total').textContent = shell.formatMoney(order.net_total);
+    summaryCard.querySelector('.subtotal').textContent = formatMoney(order.subtotal);
+    summaryCard.querySelector('.discount').textContent = formatMoney(order.discount_amount);
+    summaryCard.querySelector('.service').textContent = formatMoney(order.service_amount);
+    summaryCard.querySelector('.vat').textContent = formatMoney(order.vat_amount);
+    summaryCard.querySelector('.net-total').textContent = formatMoney(order.net_total);
     rightCol.appendChild(summaryCard);
 
     // Submit button (if editable and has items)
@@ -196,7 +236,7 @@ var loadCustomerOrderDetail = function () {
         li.innerHTML = '<div class="fw-semibold log-action"></div><div class="log-desc"></div><div class="muted-note log-time"></div>';
         li.querySelector('.log-action').textContent = log.action;
         li.querySelector('.log-desc').textContent = log.description || '-';
-        li.querySelector('.log-time').textContent = shell.formatDateTime(log.created_at);
+        li.querySelector('.log-time').textContent = formatDateTime(log.created_at);
         logsUl.appendChild(li);
       });
     } else {

@@ -1,7 +1,15 @@
 var loadKitchen = function () {
-  var shell = window.AppShell;
   var root = document.getElementById('kitchen-root');
   if (!root) return;
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
 
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
@@ -164,7 +172,7 @@ var loadKitchen = function () {
         var instructionsDiv = itemFragment.querySelector('.item-instructions');
         if (item.special_instructions) {
           instructionsDiv.style.display = 'block';
-          instructionsDiv.innerHTML = '&#128172; ' + shell.escapeHtml(item.special_instructions);
+          instructionsDiv.innerHTML = '&#128172; ' + escapeHtml(item.special_instructions);
         }
 
         var actionsDiv = itemFragment.querySelector('.item-actions');

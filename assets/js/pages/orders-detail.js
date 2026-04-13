@@ -1,7 +1,51 @@
 var loadOrdersDetail = function () {
-  var shell = window.AppShell;
+  var appConfig = window.APP_CONFIG || {};
   var root = document.getElementById('orders-detail-root');
   if (!root) return;
+
+  function formatMoney(value) {
+    return new Intl.NumberFormat('th-TH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '-';
+    return new Date(value).toLocaleString('th-TH', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function getLabel(collectionName, value) {
+    var labels = appConfig[collectionName] || {};
+    return labels[value] || value || '-';
+  }
+
+  function getOrderBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'closed') return 'text-bg-dark';
+    if (status === 'paid' || status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    return 'text-bg-secondary';
+  }
+
+  function getPaymentBadgeClass(status) {
+    return status === 'paid' ? 'text-bg-success' : 'text-bg-warning';
+  }
+
+  function getKitchenBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'cooking') return 'text-bg-warning';
+    return 'text-bg-secondary';
+  }
 
   var orderId = window.location.pathname.split('/').filter(Boolean).pop();
   if (!orderId) {
@@ -50,7 +94,7 @@ var loadOrdersDetail = function () {
     var logs = resultData.logs || [];
     var menuItems = resultData.menuItems || [];
     var payment = resultData.payment || null;
-    var currentUser = shell.context.currentUser || {};
+    var currentUser = window.CURRENT_USER || {};
     var editable = order.status === 'open' && order.payment_status !== 'paid';
     var allowAfterSubmitCancel = ['admin', 'staff', 'cashier'].indexOf(currentUser.role) !== -1;
     var activeItems = items.filter(function (item) {
@@ -77,17 +121,17 @@ var loadOrdersDetail = function () {
     headerCard.className = 'card shadow-sm mb-4 border-start border-4 border-primary';
     headerCard.innerHTML = '<div class="card-body"><div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3"><div><h1 class="h3 fw-bold mb-1"></h1><p class="text-muted mb-0"><span class="me-2"></span> | <span class="ms-2"></span></p></div><div class="text-end"><div class="order-status"></div><div class="mt-1 payment-status"></div></div></div><div class="row g-3 mt-2"><div class="col-md-4"><span class="text-muted">โต๊ะ:</span> <strong class="table-display"></strong></div><div class="col-md-4"><span class="text-muted">ผู้ติดต่อ:</span> <strong class="contact-display"></strong></div><div class="col-md-4"><span class="text-muted">เบอร์โทร:</span> <strong class="phone-display"></strong></div></div></div>';
     headerCard.querySelector('h1').textContent = order.order_number || '-';
-    headerCard.querySelector('.me-2').textContent = shell.getLabel('orderTypeLabels', order.order_type);
-    headerCard.querySelector('.ms-2').textContent = shell.formatDateTime(order.opened_at);
+    headerCard.querySelector('.me-2').textContent = getLabel('orderTypeLabels', order.order_type);
+    headerCard.querySelector('.ms-2').textContent = formatDateTime(order.opened_at);
 
     var orderStatusBadge = document.createElement('span');
-    orderStatusBadge.className = 'badge ' + shell.getOrderBadgeClass(order.status);
-    orderStatusBadge.textContent = shell.getLabel('orderStatusLabels', order.status);
+    orderStatusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
+    orderStatusBadge.textContent = getLabel('orderStatusLabels', order.status);
     headerCard.querySelector('.order-status').appendChild(orderStatusBadge);
 
     var paymentStatusBadge = document.createElement('span');
-    paymentStatusBadge.className = 'badge ' + shell.getPaymentBadgeClass(order.payment_status);
-    paymentStatusBadge.textContent = shell.getLabel('paymentStatusLabels', order.payment_status);
+    paymentStatusBadge.className = 'badge ' + getPaymentBadgeClass(order.payment_status);
+    paymentStatusBadge.textContent = getLabel('paymentStatusLabels', order.payment_status);
     headerCard.querySelector('.payment-status').appendChild(paymentStatusBadge);
 
     headerCard.querySelector('.table-display').textContent = order.table_number || '-';
@@ -105,7 +149,7 @@ var loadOrdersDetail = function () {
       menuItems.forEach(function (item) {
         var option = document.createElement('option');
         option.value = item.id;
-        option.textContent = item.category_name + ' | ' + item.name + ' | ' + shell.formatMoney(item.price);
+        option.textContent = item.category_name + ' | ' + item.name + ' | ' + formatMoney(item.price);
         menuSelect.appendChild(option);
       });
 
@@ -139,15 +183,15 @@ var loadOrdersDetail = function () {
 
         var statusCell = document.createElement('td');
         var statusBadge = document.createElement('span');
-        statusBadge.className = 'badge ' + shell.getKitchenBadgeClass(item.kitchen_status);
-        statusBadge.textContent = shell.getLabel('kitchenStatusLabels', item.kitchen_status);
+        statusBadge.className = 'badge ' + getKitchenBadgeClass(item.kitchen_status);
+        statusBadge.textContent = getLabel('kitchenStatusLabels', item.kitchen_status);
         statusCell.appendChild(statusBadge);
         tr.appendChild(statusCell);
 
         var priceCell = document.createElement('td');
         priceCell.innerHTML = '<div class="item-qty-price"></div><div class="text-muted small item-total"></div>';
-        priceCell.querySelector('.item-qty-price').textContent = item.quantity + ' x ' + shell.formatMoney(item.unit_price_snapshot);
-        priceCell.querySelector('.item-total').textContent = 'รวม ' + shell.formatMoney(item.line_total);
+        priceCell.querySelector('.item-qty-price').textContent = item.quantity + ' x ' + formatMoney(item.unit_price_snapshot);
+        priceCell.querySelector('.item-total').textContent = 'รวม ' + formatMoney(item.line_total);
         tr.appendChild(priceCell);
 
         var actionCell = document.createElement('td');
@@ -194,7 +238,7 @@ var loadOrdersDetail = function () {
         li.innerHTML = '<div class="fw-medium log-action"></div><div class="log-desc"></div><div class="text-muted small log-time"></div>';
         li.querySelector('.log-action').textContent = log.action;
         li.querySelector('.log-desc').textContent = log.description || '-';
-        li.querySelector('.log-time').textContent = shell.formatDateTime(log.created_at) + (log.actor_display_name ? ' | ' + log.actor_display_name : '');
+        li.querySelector('.log-time').textContent = formatDateTime(log.created_at) + (log.actor_display_name ? ' | ' + log.actor_display_name : '');
         logsUl.appendChild(li);
       });
     } else {
@@ -226,10 +270,10 @@ var loadOrdersDetail = function () {
       discountForm.innerHTML = '<div class="col-6"><select class="form-select" name="discount_type"></select></div><div class="col-6"><input class="form-control" type="number" step="0.01" min="0" name="discount_value"></div><div class="col-12 d-grid"><button class="btn btn-outline-primary" type="submit">อัปเดตส่วนลด</button></div>';
 
       var discountTypeSelect = discountForm.querySelector('select');
-      (shell.appConfig.discountTypes || []).forEach(function (type) {
+      (appConfig.discountTypes || []).forEach(function (type) {
         var option = document.createElement('option');
         option.value = type;
-        option.textContent = shell.getLabel('discountTypeLabels', type);
+        option.textContent = getLabel('discountTypeLabels', type);
         if (order.discount_type === type) option.selected = true;
         discountTypeSelect.appendChild(option);
       });
@@ -238,11 +282,11 @@ var loadOrdersDetail = function () {
     }
 
     summaryContent.innerHTML += '<div class="d-flex justify-content-between mb-2"><span>Subtotal</span><strong class="subtotal"></strong></div><div class="d-flex justify-content-between mb-2"><span>Discount</span><strong class="discount"></strong></div><div class="d-flex justify-content-between mb-2"><span>Service</span><strong class="service"></strong></div><div class="d-flex justify-content-between mb-2"><span>VAT</span><strong class="vat"></strong></div><hr><div class="d-flex justify-content-between h5 mb-0"><span>Net Total</span><strong class="net-total"></strong></div>';
-    summaryContent.querySelector('.subtotal').textContent = shell.formatMoney(order.subtotal);
-    summaryContent.querySelector('.discount').textContent = shell.formatMoney(order.discount_amount);
-    summaryContent.querySelector('.service').textContent = shell.formatMoney(order.service_amount);
-    summaryContent.querySelector('.vat').textContent = shell.formatMoney(order.vat_amount);
-    summaryContent.querySelector('.net-total').textContent = shell.formatMoney(order.net_total);
+    summaryContent.querySelector('.subtotal').textContent = formatMoney(order.subtotal);
+    summaryContent.querySelector('.discount').textContent = formatMoney(order.discount_amount);
+    summaryContent.querySelector('.service').textContent = formatMoney(order.service_amount);
+    summaryContent.querySelector('.vat').textContent = formatMoney(order.vat_amount);
+    summaryContent.querySelector('.net-total').textContent = formatMoney(order.net_total);
 
     rightCol.appendChild(summaryCard);
 
@@ -261,10 +305,10 @@ var loadOrdersDetail = function () {
       paymentCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">รับชำระเงิน</h2><form id="orders-payment-form" class="row g-3"><div class="col-12"><select class="form-select" name="payment_method" required></select></div><div class="col-12"><input class="form-control" type="number" step="0.01" min="0" name="amount_received" required></div><div class="col-12 d-grid"><button class="btn btn-success" type="submit">บันทึกการชำระเงิน</button></div></form></div>';
 
       var paymentSelect = paymentCard.querySelector('select');
-      (shell.appConfig.paymentMethods || []).forEach(function (method) {
+      (appConfig.paymentMethods || []).forEach(function (method) {
         var option = document.createElement('option');
         option.value = method;
-        option.textContent = shell.getLabel('paymentMethodLabels', method);
+        option.textContent = getLabel('paymentMethodLabels', method);
         paymentSelect.appendChild(option);
       });
       paymentCard.querySelector('input[name="amount_received"]').value = order.net_total;
@@ -276,10 +320,10 @@ var loadOrdersDetail = function () {
       var paymentInfoCard = document.createElement('div');
       paymentInfoCard.className = 'card shadow-sm mb-4';
       paymentInfoCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">ข้อมูลการชำระเงิน</h2><div class="d-flex justify-content-between mb-2"><span>วิธีชำระ</span><strong class="payment-method"></strong></div><div class="d-flex justify-content-between mb-2"><span>จำนวนรับ</span><strong class="payment-amount"></strong></div><div class="d-flex justify-content-between mb-2"><span>เงินทอน</span><strong class="payment-change"></strong></div><div class="text-muted small payment-time"></div></div>';
-      paymentInfoCard.querySelector('.payment-method').textContent = shell.getLabel('paymentMethodLabels', payment.payment_method);
-      paymentInfoCard.querySelector('.payment-amount').textContent = shell.formatMoney(payment.amount_received);
-      paymentInfoCard.querySelector('.payment-change').textContent = shell.formatMoney(payment.change_amount);
-      paymentInfoCard.querySelector('.payment-time').textContent = 'รับชำระเมื่อ ' + shell.formatDateTime(payment.paid_at);
+      paymentInfoCard.querySelector('.payment-method').textContent = getLabel('paymentMethodLabels', payment.payment_method);
+      paymentInfoCard.querySelector('.payment-amount').textContent = formatMoney(payment.amount_received);
+      paymentInfoCard.querySelector('.payment-change').textContent = formatMoney(payment.change_amount);
+      paymentInfoCard.querySelector('.payment-time').textContent = 'รับชำระเมื่อ ' + formatDateTime(payment.paid_at);
       rightCol.appendChild(paymentInfoCard);
     }
 

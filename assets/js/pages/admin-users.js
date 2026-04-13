@@ -1,5 +1,4 @@
 var loadAdminUsers = function () {
-  var shell = window.AppShell;
   var root = document.getElementById('admin-users-root');
   if (!root) return;
 

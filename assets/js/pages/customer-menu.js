@@ -1,7 +1,50 @@
 var loadCustomerMenu = function () {
-  var shell = window.AppShell;
+  var appConfig = window.APP_CONFIG || {};
   var root = document.getElementById('customer-menu-root');
   if (!root) return;
+
+  function formatMoney(value) {
+    return new Intl.NumberFormat('th-TH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '-';
+    return new Date(value).toLocaleString('th-TH', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function getLabel(collectionName, value) {
+    var labels = appConfig[collectionName] || {};
+    return labels[value] || value || '-';
+  }
+
+  function getOrderBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'closed') return 'text-bg-dark';
+    if (status === 'paid' || status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    return 'text-bg-secondary';
+  }
+
+  function buildQuery(query) {
+    var params = new URLSearchParams();
+    Object.entries(query || {}).forEach(function (entry) {
+      var key = entry[0];
+      var value = entry[1];
+      if (value === undefined || value === null || value === '') return;
+      params.set(key, value);
+    });
+    return params.toString();
+  }
 
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
@@ -9,7 +52,7 @@ var loadCustomerMenu = function () {
     return template.content.cloneNode(true);
   }
 
-  var queryString = shell.buildQuery({
+  var queryString = buildQuery({
     table_code: new URLSearchParams(window.location.search).get('table_code') || '',
   });
 
@@ -39,7 +82,7 @@ var loadCustomerMenu = function () {
     }
 
     var resultData = data.result.data || {};
-    var currentUser = shell.context.currentUser || {};
+    var currentUser = window.CURRENT_USER || {};
 
     // Show main template
     var mainFragment = cloneTemplate('menu-main-template');
@@ -50,10 +93,10 @@ var loadCustomerMenu = function () {
 
     // Populate order type select
     var orderTypeSelect = document.getElementById('customer-menu-order-type');
-    (shell.appConfig.orderTypes || []).forEach(function (type) {
+    (appConfig.orderTypes || []).forEach(function (type) {
       var option = document.createElement('option');
       option.value = type;
-      option.textContent = shell.getLabel('orderTypeLabels', type);
+      option.textContent = getLabel('orderTypeLabels', type);
       orderTypeSelect.appendChild(option);
     });
 
@@ -104,7 +147,7 @@ var loadCustomerMenu = function () {
 
             itemFragment.querySelector('.item-name').textContent = item.name;
             itemFragment.querySelector('.item-description').textContent = item.description || 'ไม่มีคำอธิบาย';
-            itemFragment.querySelector('.item-price').textContent = shell.formatMoney(item.price);
+            itemFragment.querySelector('.item-price').textContent = formatMoney(item.price);
 
             var addBtn = itemFragment.querySelector('.add-to-cart-btn');
             addBtn.onclick = function () { addToCart(item.id, item.name, item.price); };
@@ -128,18 +171,18 @@ var loadCustomerMenu = function () {
         var orderFragment = cloneTemplate('menu-order-template');
         if (orderFragment) {
           orderFragment.querySelector('.order-number').textContent = order.order_number;
-          orderFragment.querySelector('.order-datetime').textContent = shell.formatDateTime(order.opened_at);
+          orderFragment.querySelector('.order-datetime').textContent = formatDateTime(order.opened_at);
 
           var statusBadge = orderFragment.querySelector('.order-status');
-          statusBadge.className = 'badge ' + shell.getOrderBadgeClass(order.status);
-          statusBadge.textContent = shell.getLabel('orderStatusLabels', order.status);
+          statusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
+          statusBadge.textContent = getLabel('orderStatusLabels', order.status);
 
-          var typeText = shell.getLabel('orderTypeLabels', order.order_type);
+          var typeText = getLabel('orderTypeLabels', order.order_type);
           if (order.table_number) {
             typeText += ' | โต๊ะ ' + order.table_number;
           }
           orderFragment.querySelector('.order-type').textContent = typeText;
-          orderFragment.querySelector('.order-total').textContent = shell.formatMoney(order.net_total);
+          orderFragment.querySelector('.order-total').textContent = formatMoney(order.net_total);
           orderFragment.querySelector('.order-detail-link').href = '/customer/orders/' + order.id;
 
           ordersRow.appendChild(orderFragment);
@@ -213,7 +256,7 @@ var loadCustomerMenu = function () {
           var itemFragment = cloneTemplate('cart-item-template');
           if (itemFragment) {
             itemFragment.querySelector('.cart-item-name').textContent = item.name;
-            itemFragment.querySelector('.cart-item-price').textContent = shell.formatMoney(item.price) + ' x ' + item.quantity;
+            itemFragment.querySelector('.cart-item-price').textContent = formatMoney(item.price) + ' x ' + item.quantity;
             itemFragment.querySelector('.cart-item-qty').textContent = item.quantity;
 
             itemFragment.querySelector('.cart-btn-minus').onclick = function () { updateQuantity(index, -1); };
@@ -224,7 +267,7 @@ var loadCustomerMenu = function () {
           }
         });
         cartSummary.style.display = 'block';
-        cartTotal.textContent = shell.formatMoney(totalPrice);
+        cartTotal.textContent = formatMoney(totalPrice);
       }
     }
 

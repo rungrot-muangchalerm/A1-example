@@ -1,5 +1,4 @@
 var loadAdminMenu = function () {
-  var shell = window.AppShell;
   var root = document.getElementById('admin-menu-root');
   if (!root) return;
 

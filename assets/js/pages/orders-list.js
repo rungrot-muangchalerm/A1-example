@@ -1,5 +1,5 @@
 var loadOrdersList = function () {
-  var shell = window.AppShell;
+  var appConfig = window.APP_CONFIG || {};
   var root = document.getElementById('orders-list-root');
   if (!root) return;
 
@@ -8,6 +8,49 @@ var loadOrdersList = function () {
   var currentStatus = urlParams.get('status') || '';
   var currentType = urlParams.get('type') || '';
   var currentSearch = urlParams.get('search') || '';
+
+  function formatMoney(value) {
+    return new Intl.NumberFormat('th-TH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '-';
+    return new Date(value).toLocaleString('th-TH', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function getLabel(collectionName, value) {
+    var labels = appConfig[collectionName] || {};
+    return labels[value] || value || '-';
+  }
+
+  function getOrderBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'closed') return 'text-bg-dark';
+    if (status === 'paid' || status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    return 'text-bg-secondary';
+  }
+
+  function buildQuery(query) {
+    var params = new URLSearchParams();
+    Object.entries(query || {}).forEach(function (entry) {
+      var key = entry[0];
+      var value = entry[1];
+      if (value === undefined || value === null || value === '') return;
+      params.set(key, value);
+    });
+    return params.toString();
+  }
 
   function createLoadingHtml() {
     var div = document.createElement('div');
@@ -27,7 +70,7 @@ var loadOrdersList = function () {
     root.textContent = '';
     root.appendChild(createLoadingHtml());
 
-    var query = shell.buildQuery({
+    var query = buildQuery({
       page: currentPage,
       status: currentStatus,
       type: currentType,
@@ -66,19 +109,19 @@ var loadOrdersList = function () {
       searchInput.value = currentSearch;
 
       var statusSelect = filtersCard.querySelector('select[name="status"]');
-      (shell.appConfig.orderStatuses || []).forEach(function (status) {
+      (appConfig.orderStatuses || []).forEach(function (status) {
         var option = document.createElement('option');
         option.value = status;
-        option.textContent = shell.getLabel('orderStatusLabels', status);
+        option.textContent = getLabel('orderStatusLabels', status);
         if (currentStatus === status) option.selected = true;
         statusSelect.appendChild(option);
       });
 
       var typeSelect = filtersCard.querySelector('select[name="type"]');
-      (shell.appConfig.orderTypes || []).forEach(function (type) {
+      (appConfig.orderTypes || []).forEach(function (type) {
         var option = document.createElement('option');
         option.value = type;
-        option.textContent = shell.getLabel('orderTypeLabels', type);
+        option.textContent = getLabel('orderTypeLabels', type);
         if (currentType === type) option.selected = true;
         typeSelect.appendChild(option);
       });
@@ -94,7 +137,7 @@ var loadOrdersList = function () {
 
           var typeBadge = document.createElement('span');
           typeBadge.className = 'badge bg-light text-dark me-1';
-          typeBadge.textContent = shell.getLabel('orderTypeLabels', order.order_type);
+          typeBadge.textContent = getLabel('orderTypeLabels', order.order_type);
 
           var tableBadge = '';
           if (order.table_number) {
@@ -109,15 +152,15 @@ var loadOrdersList = function () {
           orderCol.querySelector('.small.text-muted').textContent = order.contact_name || 'ไม่ระบุชื่อ';
 
           var statusBadge = orderCol.querySelector('.badge');
-          statusBadge.className = 'badge ' + shell.getOrderBadgeClass(order.status);
-          statusBadge.textContent = shell.getLabel('orderStatusLabels', order.status);
+          statusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
+          statusBadge.textContent = getLabel('orderStatusLabels', order.status);
 
           var badgesDiv = orderCol.querySelector('.order-badges');
           badgesDiv.appendChild(typeBadge);
           if (tableBadge) badgesDiv.appendChild(tableBadge);
 
-          orderCol.querySelector('.text-primary.fw-bold.fs-5').textContent = shell.formatMoney(order.net_total);
-          orderCol.querySelector('small.text-muted').textContent = shell.formatDateTime(order.opened_at);
+          orderCol.querySelector('.text-primary.fw-bold.fs-5').textContent = formatMoney(order.net_total);
+          orderCol.querySelector('small.text-muted').textContent = formatDateTime(order.opened_at);
 
           ordersRow.appendChild(orderCol);
         });

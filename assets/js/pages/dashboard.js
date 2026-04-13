@@ -1,7 +1,48 @@
 var loadDashboard = function () {
-  var shell = window.AppShell;
+  var appConfig = window.APP_CONFIG || {};
   var root = document.getElementById('dashboard-root');
   if (!root) return;
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function formatMoney(value) {
+    return new Intl.NumberFormat('th-TH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '-';
+    return new Date(value).toLocaleString('th-TH', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function getLabel(collectionName, value) {
+    var labels = appConfig[collectionName] || {};
+    return labels[value] || value || '-';
+  }
+
+  function getOrderBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'closed') return 'text-bg-dark';
+    if (status === 'paid' || status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    return 'text-bg-secondary';
+  }
 
   function cloneTemplate(id) {
     var tpl = document.getElementById(id);
@@ -36,7 +77,7 @@ var loadDashboard = function () {
     var resultData = data.result.data || {};
     var stats = resultData.stats || {};
     var recentOrders = resultData.recentOrders || [];
-    var currentUser = shell.context.currentUser || {};
+    var currentUser = window.CURRENT_USER || {};
 
     var roleGreetings = {
       admin: 'ยินดีต้อนรับผู้ดูแลระบบ',
@@ -53,7 +94,7 @@ var loadDashboard = function () {
       var greetingEl = welcomeFragment.querySelector('.greeting');
       var userInfoEl = welcomeFragment.querySelector('.user-info');
       if (greetingEl) greetingEl.textContent = greeting;
-      if (userInfoEl) userInfoEl.textContent = shell.escapeHtml(currentUser.display_name || '') + ' - ร้านอาหารบ้านสวน พร้อมให้บริการคุณ';
+      if (userInfoEl) userInfoEl.textContent = escapeHtml(currentUser.display_name || '') + ' - ร้านอาหารบ้านสวน พร้อมให้บริการคุณ';
       root.appendChild(welcomeFragment);
     }
 
@@ -94,7 +135,7 @@ var loadDashboard = function () {
         var pendingEl = statsFragment.querySelector('.stat-pending');
         var tablesEl = statsFragment.querySelector('.stat-tables');
         if (ordersEl) ordersEl.textContent = stats.todayOrders || 0;
-        if (revenueEl) revenueEl.textContent = shell.formatMoney(stats.todayRevenue || 0);
+        if (revenueEl) revenueEl.textContent = formatMoney(stats.todayRevenue || 0);
         if (pendingEl) pendingEl.textContent = stats.pendingOrders || 0;
         if (tablesEl) tablesEl.textContent = stats.activeTables || 0;
         root.appendChild(statsFragment);
@@ -118,23 +159,23 @@ var loadDashboard = function () {
               var timeEl = rowFragment.querySelector('.order-time');
               var linkEl = rowFragment.querySelector('.order-link');
 
-              if (numberEl) numberEl.textContent = shell.escapeHtml(order.order_number);
-              if (contactEl) contactEl.textContent = shell.escapeHtml(order.contact_name || '-');
-              if (typeEl) typeEl.textContent = shell.escapeHtml(shell.getLabel('orderTypeLabels', order.order_type));
+              if (numberEl) numberEl.textContent = escapeHtml(order.order_number);
+              if (contactEl) contactEl.textContent = escapeHtml(order.contact_name || '-');
+              if (typeEl) typeEl.textContent = escapeHtml(getLabel('orderTypeLabels', order.order_type));
               if (tableEl) {
                 if (order.table_number) {
                   tableEl.style.display = 'inline';
-                  tableEl.textContent = 'โต๊ะ ' + shell.escapeHtml(order.table_number);
+                  tableEl.textContent = 'โต๊ะ ' + escapeHtml(order.table_number);
                 } else {
                   tableEl.style.display = 'none';
                 }
               }
               if (statusEl) {
-                statusEl.className = 'badge order-status ' + shell.getOrderBadgeClass(order.status);
-                statusEl.textContent = shell.escapeHtml(shell.getLabel('orderStatusLabels', order.status));
+                statusEl.className = 'badge order-status ' + getOrderBadgeClass(order.status);
+                statusEl.textContent = escapeHtml(getLabel('orderStatusLabels', order.status));
               }
-              if (totalEl) totalEl.textContent = shell.formatMoney(order.net_total);
-              if (timeEl) timeEl.textContent = shell.formatDateTime(order.opened_at);
+              if (totalEl) totalEl.textContent = formatMoney(order.net_total);
+              if (timeEl) timeEl.textContent = formatDateTime(order.opened_at);
               if (linkEl) linkEl.href = '/orders/' + order.id;
 
               tbody.appendChild(rowFragment);

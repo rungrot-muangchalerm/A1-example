@@ -1,11 +1,46 @@
 var loadReports = function () {
-  var shell = window.AppShell;
+  var appConfig = window.APP_CONFIG || {};
   var root = document.getElementById('reports-root');
   if (!root) return;
 
-  var queryString = shell.buildQuery({
-    date_from: shell.context.query?.date_from || '',
-    date_to: shell.context.query?.date_to || '',
+  function formatMoney(value) {
+    return new Intl.NumberFormat('th-TH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '-';
+    return new Date(value).toLocaleString('th-TH', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function getLabel(collectionName, value) {
+    var labels = appConfig[collectionName] || {};
+    return labels[value] || value || '-';
+  }
+
+  function buildQuery(query) {
+    var params = new URLSearchParams();
+    Object.entries(query || {}).forEach(function (entry) {
+      var key = entry[0];
+      var value = entry[1];
+      if (value === undefined || value === null || value === '') return;
+      params.set(key, value);
+    });
+    return params.toString();
+  }
+
+  var urlParams = new URLSearchParams(window.location.search);
+  var queryString = buildQuery({
+    date_from: urlParams.get('date_from') || '',
+    date_to: urlParams.get('date_to') || '',
   });
 
   root.textContent = '';
@@ -49,7 +84,7 @@ var loadReports = function () {
     summarySection.className = 'row g-4 mb-4';
     summarySection.innerHTML = '<div class="col-md-3"><div class="card summary-card h-100"><div class="card-body"><p class="muted-note mb-2">ออเดอร์ทั้งหมด</p><h2 class="h4 fw-bold mb-0 summary-orders"></h2></div></div></div><div class="col-md-3"><div class="card summary-card h-100"><div class="card-body"><p class="muted-note mb-2">ยอดขายรวม</p><h2 class="h4 fw-bold mb-0 summary-sales"></h2></div></div></div><div class="col-md-3"><div class="card summary-card h-100"><div class="card-body"><p class="muted-note mb-2">ออเดอร์ยกเลิก</p><h2 class="h4 fw-bold mb-0 summary-cancelled"></h2></div></div></div><div class="col-md-3"><div class="card summary-card h-100"><div class="card-body"><p class="muted-note mb-2">ออเดอร์ค้างชำระ</p><h2 class="h4 fw-bold mb-0 summary-unpaid"></h2></div></div></div>';
     summarySection.querySelector('.summary-orders').textContent = resultData.summary?.total_orders || 0;
-    summarySection.querySelector('.summary-sales').textContent = shell.formatMoney(resultData.summary?.total_sales || 0);
+    summarySection.querySelector('.summary-sales').textContent = formatMoney(resultData.summary?.total_sales || 0);
     summarySection.querySelector('.summary-cancelled').textContent = resultData.summary?.cancelled_orders || 0;
     summarySection.querySelector('.summary-unpaid').textContent = resultData.summary?.unpaid_orders || 0;
     root.appendChild(summarySection);
@@ -62,7 +97,7 @@ var loadReports = function () {
     var dailySalesCol = document.createElement('div');
     dailySalesCol.className = 'col-xl-6';
     var dailySalesTable = createDataTable('ยอดขายรายวัน', ['วันที่', 'จำนวนออเดอร์', 'ยอดขาย'], resultData.dailySales || [], function (row) {
-      return [row.sale_date, row.total_orders, shell.formatMoney(row.total_sales)];
+      return [row.sale_date, row.total_orders, formatMoney(row.total_sales)];
     });
     dailySalesCol.appendChild(dailySalesTable);
     tablesSection.appendChild(dailySalesCol);
@@ -71,7 +106,7 @@ var loadReports = function () {
     var topItemsCol = document.createElement('div');
     topItemsCol.className = 'col-xl-6';
     var topItemsTable = createDataTable('เมนูขายดี', ['เมนู', 'จำนวน', 'ยอดขาย'], resultData.topMenuItems || [], function (row) {
-      return [row.item_name_snapshot, row.total_quantity, shell.formatMoney(row.total_sales)];
+      return [row.item_name_snapshot, row.total_quantity, formatMoney(row.total_sales)];
     });
     topItemsCol.appendChild(topItemsTable);
     tablesSection.appendChild(topItemsCol);
@@ -80,7 +115,7 @@ var loadReports = function () {
     var ordersTypeCol = document.createElement('div');
     ordersTypeCol.className = 'col-xl-6';
     var ordersTypeTable = createDataTable('จำนวนออเดอร์ตามประเภท', ['ประเภท', 'จำนวนออเดอร์', 'ยอดขาย'], resultData.ordersByType || [], function (row) {
-      return [shell.getLabel('orderTypeLabels', row.order_type), row.total_orders, shell.formatMoney(row.total_sales)];
+      return [getLabel('orderTypeLabels', row.order_type), row.total_orders, formatMoney(row.total_sales)];
     });
     ordersTypeCol.appendChild(ordersTypeTable);
     tablesSection.appendChild(ordersTypeCol);
@@ -89,7 +124,7 @@ var loadReports = function () {
     var salesPaymentCol = document.createElement('div');
     salesPaymentCol.className = 'col-xl-6';
     var salesPaymentTable = createDataTable('ยอดขายตามวิธีชำระเงิน', ['วิธีชำระ', 'จำนวนครั้ง', 'ยอดเงิน'], resultData.salesByPaymentMethod || [], function (row) {
-      return [shell.getLabel('paymentMethodLabels', row.payment_method), row.total_payments, shell.formatMoney(row.total_amount)];
+      return [getLabel('paymentMethodLabels', row.payment_method), row.total_payments, formatMoney(row.total_amount)];
     });
     salesPaymentCol.appendChild(salesPaymentTable);
     tablesSection.appendChild(salesPaymentCol);
@@ -98,7 +133,7 @@ var loadReports = function () {
     var editedCol = document.createElement('div');
     editedCol.className = 'col-12';
     var editedTable = createDataTable('ออเดอร์ที่ถูกแก้ไขหรือยกเลิก', ['เวลา', 'ออเดอร์', 'การกระทำ', 'ผู้ทำรายการ'], resultData.editedOrCancelledOrders || [], function (row) {
-      return [shell.formatDateTime(row.created_at), row.order_number, row.description || row.action, row.actor_display_name || '-'];
+      return [formatDateTime(row.created_at), row.order_number, row.description || row.action, row.actor_display_name || '-'];
     });
     editedCol.appendChild(editedTable);
     tablesSection.appendChild(editedCol);
@@ -109,7 +144,7 @@ var loadReports = function () {
     document.getElementById('reports-filter-form').addEventListener('submit', function (event) {
       event.preventDefault();
       var payload = Object.fromEntries(new FormData(event.currentTarget).entries());
-      var nextQuery = shell.buildQuery(payload);
+      var nextQuery = buildQuery(payload);
       window.location.href = '/reports' + (nextQuery ? '?' + nextQuery : '');
     });
   });

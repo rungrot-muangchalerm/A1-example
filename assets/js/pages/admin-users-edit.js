@@ -1,5 +1,4 @@
 var loadAdminUsersEdit = function () {
-  var shell = window.AppShell;
   var root = document.getElementById('admin-users-edit-root');
   if (!root) return;
 

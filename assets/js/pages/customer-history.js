@@ -1,7 +1,39 @@
 var loadCustomerHistory = function () {
-  var shell = window.AppShell;
+  var appConfig = window.APP_CONFIG || {};
   var root = document.getElementById('customer-history-root');
   if (!root) return;
+
+  function formatMoney(value) {
+    return new Intl.NumberFormat('th-TH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '-';
+    return new Date(value).toLocaleString('th-TH', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function getLabel(collectionName, value) {
+    var labels = appConfig[collectionName] || {};
+    return labels[value] || value || '-';
+  }
+
+  function getOrderBadgeClass(status) {
+    if (status === 'cancelled') return 'text-bg-danger';
+    if (status === 'closed') return 'text-bg-dark';
+    if (status === 'paid' || status === 'served') return 'text-bg-success';
+    if (status === 'ready') return 'text-bg-info';
+    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    return 'text-bg-secondary';
+  }
 
   root.textContent = '';
   var loadingDiv = document.createElement('div');
@@ -57,23 +89,23 @@ var loadCustomerHistory = function () {
         orderTd.innerHTML = '<a class="text-decoration-none fw-semibold order-link"></a><div class="muted-note order-date"></div>';
         orderTd.querySelector('.order-link').href = '/customer/orders/' + order.id;
         orderTd.querySelector('.order-link').textContent = order.order_number;
-        orderTd.querySelector('.order-date').textContent = shell.formatDateTime(order.opened_at);
+        orderTd.querySelector('.order-date').textContent = formatDateTime(order.opened_at);
         tr.appendChild(orderTd);
 
         var typeTd = document.createElement('td');
-        typeTd.textContent = shell.getLabel('orderTypeLabels', order.order_type) + (order.table_number ? ' | โต๊ะ ' + order.table_number : '');
+        typeTd.textContent = getLabel('orderTypeLabels', order.order_type) + (order.table_number ? ' | โต๊ะ ' + order.table_number : '');
         tr.appendChild(typeTd);
 
         var statusTd = document.createElement('td');
         var statusBadge = document.createElement('span');
-        statusBadge.className = 'badge ' + shell.getOrderBadgeClass(order.status);
-        statusBadge.textContent = shell.getLabel('orderStatusLabels', order.status);
+        statusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
+        statusBadge.textContent = getLabel('orderStatusLabels', order.status);
         statusTd.appendChild(statusBadge);
         tr.appendChild(statusTd);
 
         var totalTd = document.createElement('td');
         var totalStrong = document.createElement('strong');
-        totalStrong.textContent = shell.formatMoney(order.net_total);
+        totalStrong.textContent = formatMoney(order.net_total);
         totalTd.appendChild(totalStrong);
         tr.appendChild(totalTd);
 

@@ -1,5 +1,4 @@
 var loadAdminCategories = function () {
-  var shell = window.AppShell;
   var root = document.getElementById('admin-categories-root');
   if (!root) return;
 

@@ -1,7 +1,12 @@
 var loadOrdersNew = function () {
-  var shell = window.AppShell;
+  var appConfig = window.APP_CONFIG || {};
   var root = document.getElementById('orders-new-root');
   if (!root) return;
+
+  function getLabel(collectionName, value) {
+    var labels = appConfig[collectionName] || {};
+    return labels[value] || value || '-';
+  }
 
   function createLoadingHtml() {
     var div = document.createElement('div');
@@ -67,10 +72,10 @@ var loadOrdersNew = function () {
     orderTypeCol.className = 'col-md-6';
     orderTypeCol.innerHTML = '<label class="form-label">ประเภทออเดอร์ <span class="text-danger">*</span></label><select class="form-select form-select-lg" name="order_type" required></select>';
     var orderTypeSelect = orderTypeCol.querySelector('select');
-    (shell.appConfig.orderTypes || []).forEach(function (type) {
+    (appConfig.orderTypes || []).forEach(function (type) {
       var option = document.createElement('option');
       option.value = type;
-      option.textContent = shell.getLabel('orderTypeLabels', type);
+      option.textContent = getLabel('orderTypeLabels', type);
       orderTypeSelect.appendChild(option);
     });
     row.appendChild(orderTypeCol);
@@ -118,10 +123,10 @@ var loadOrdersNew = function () {
     discountTypeCol.className = 'col-md-6';
     discountTypeCol.innerHTML = '<label class="form-label">ประเภทส่วนลด</label><select class="form-select" name="discount_type"></select>';
     var discountTypeSelect = discountTypeCol.querySelector('select');
-    (shell.appConfig.discountTypes || []).forEach(function (type) {
+    (appConfig.discountTypes || []).forEach(function (type) {
       var option = document.createElement('option');
       option.value = type;
-      option.textContent = shell.getLabel('discountTypeLabels', type);
+      option.textContent = getLabel('discountTypeLabels', type);
       discountTypeSelect.appendChild(option);
     });
     row.appendChild(discountTypeCol);

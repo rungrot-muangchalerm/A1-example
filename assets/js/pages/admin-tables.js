@@ -1,5 +1,4 @@
 var loadAdminTables = function () {
-  var shell = window.AppShell;
   var root = document.getElementById('admin-tables-root');
   if (!root) return;
 
