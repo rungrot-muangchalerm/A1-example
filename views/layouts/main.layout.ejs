@@ -2,6 +2,57 @@
 <html lang="th">
 
 <head>
+  <%
+    const browserConfig = {
+      appName: 'ร้านอาหารบ้านสวน',
+      roleLabels: {
+        admin: 'ผู้ดูแลระบบ',
+        staff: 'พนักงานรับออเดอร์',
+        cashier: 'แคชเชียร์',
+        kitchen: 'ครัว',
+        customer: 'ลูกค้า',
+      },
+      orderTypes: ['dine_in', 'takeaway', 'delivery'],
+      orderTypeLabels: {
+        dine_in: 'ทานที่ร้าน',
+        takeaway: 'กลับบ้าน',
+        delivery: 'เดลิเวอรี',
+      },
+      orderStatuses: ['open', 'submitted', 'preparing', 'ready', 'served', 'paid', 'closed', 'cancelled'],
+      orderStatusLabels: {
+        open: 'เปิดออเดอร์',
+        submitted: 'ส่งครัวแล้ว',
+        preparing: 'กำลังปรุง',
+        ready: 'พร้อมเสิร์ฟ',
+        served: 'เสิร์ฟแล้ว',
+        paid: 'ชำระเงินแล้ว',
+        closed: 'ปิดบิลแล้ว',
+        cancelled: 'ยกเลิก',
+      },
+      kitchenStatusLabels: {
+        waiting: 'รอปรุง',
+        cooking: 'กำลังปรุง',
+        ready: 'พร้อมเสิร์ฟ',
+        served: 'เสิร์ฟแล้ว',
+        cancelled: 'ยกเลิก',
+      },
+      paymentMethods: ['cash', 'transfer', 'card'],
+      paymentMethodLabels: {
+        cash: 'เงินสด',
+        transfer: 'โอนเงิน',
+        card: 'บัตร',
+      },
+      discountTypes: ['fixed', 'percent'],
+      discountTypeLabels: {
+        fixed: 'จำนวนเงิน',
+        percent: 'เปอร์เซ็นต์',
+      },
+    };
+    const bootstrapContext = JSON.stringify({
+      currentUser: typeof currentUser !== 'undefined' ? currentUser : null,
+      appConfig: browserConfig,
+    }).replace(/</g, '\\u003c');
+  %>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= typeof title !== 'undefined' ? title : 'ร้านอาหารบ้านสวน - อร่อยทุกเมนู สดใหม่ทุกวัน' %></title>
@@ -53,7 +104,7 @@
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <% navLinks.forEach((item) => { %>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === item.href || currentPath.startsWith(item.href + '/') ? 'active' : '' %>" href="<%= item.href %>">
+            <a class="nav-link" data-nav-link="<%= item.href %>" href="<%= item.href %>">
               <%= item.label %>
             </a>
           </li>
@@ -63,7 +114,7 @@
           <% if (currentUser) { %>
           <span class="small text-white-50 d-none d-lg-inline">
             <strong><%= currentUser.display_name %></strong>
-            <span class="ms-1">(<%= appConfig.roleLabels[currentUser.role] || currentUser.role %>)</span>
+            <span class="ms-1">(<%= browserConfig.roleLabels[currentUser.role] || currentUser.role %>)</span>
           </span>
           <button class="btn btn-outline-light btn-sm" type="button" data-logout-button>
             ออกจากระบบ
@@ -114,18 +165,8 @@
     </div>
   </footer>
 
-  <meta id="app-context" data-context="<%- Buffer.from(JSON.stringify({currentUser: currentUser || null, appConfig: appConfig || {}, currentPath: currentPath || '', query: query || {}, pageData: pageData || {}, alert: alert || null})).toString('base64') %>">
   <script>
-    (function() {
-      var el = document.getElementById('app-context');
-      window.__APP_CONTEXT__ = el ? JSON.parse(atob(el.getAttribute('data-context'))) : {};
-      var alertData = window.__APP_CONTEXT__.alert;
-      if (alertData && alertData.message) {
-        setTimeout(function() {
-          window.alert(alertData.message);
-        }, 100);
-      }
-    })();
+    window.__APP_CONTEXT__ = <%- bootstrapContext %>;
   </script>
   <script src="/assets/js/app-shell.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>

@@ -1,6 +1,15 @@
 const bcrypt = require('bcryptjs');
-const appConfig = require('../config/app.config');
 const authData = require('../model/auth.model');
+
+const ROLE_LABELS = {
+  admin: 'ผู้ดูแลระบบ',
+  staff: 'พนักงานรับออเดอร์',
+  cashier: 'แคชเชียร์',
+  kitchen: 'ครัว',
+  customer: 'ลูกค้า',
+};
+const VALID_ROLES = ['admin', 'staff', 'cashier', 'kitchen', 'customer'];
+const INTERNAL_STAFF_ROLES = ['admin', 'staff', 'cashier', 'kitchen'];
 
 function sanitizeUsername(username) {
   return String(username || '').trim();
@@ -101,7 +110,7 @@ module.exports = {
 
   // เช็คว่าเป็น internal staff หรือไม่
   isInternalStaff: (role) => {
-    return ['admin', 'staff', 'cashier', 'kitchen'].includes(role);
+    return INTERNAL_STAFF_ROLES.includes(role);
   },
 
   // เช็คว่าเป็นลูกค้าหรือไม่
@@ -109,7 +118,7 @@ module.exports = {
     return role === 'customer';
   },
 
-  getRoleLabels: () => appConfig.roleLabels,
+  getRoleLabels: () => ROLE_LABELS,
 
-  getValidRoles: () => ['admin', 'staff', 'cashier', 'kitchen', 'customer'],
+  getValidRoles: () => VALID_ROLES,
 };

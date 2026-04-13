@@ -1,9 +1,10 @@
 const bcrypt = require('bcryptjs');
-const appConfig = require('../config/app.config');
 const adminData = require('../model/admin.model');
 const authData = require('../model/auth.model');
 const { saveUpload } = require('../function/file.helper');
 const { toNumber, roundMoney } = require('../function/order.helper');
+
+const VALID_ROLES = ['admin', 'staff', 'cashier', 'kitchen', 'customer'];
 
 function buildTableCode(tableNumber) {
   return `TABLE-${String(tableNumber || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-')}`;
@@ -28,8 +29,7 @@ module.exports = {
     }
 
     // Validate role
-    const validRoles = ['admin', 'staff', 'cashier', 'kitchen', 'customer'];
-    if (!validRoles.includes(role)) {
+    if (!VALID_ROLES.includes(role)) {
       return { ok: false, message: 'บทบาทไม่ถูกต้อง' };
     }
 
@@ -231,7 +231,4 @@ module.exports = {
     await adminData.deactivateTable(tableId);
     return { ok: true, message: 'ปิดใช้งานโต๊ะแล้ว' };
   },
-  getConstants: () => ({
-    appConfig,
-  }),
 };

@@ -1,5 +1,12 @@
-const appConfig = require('../config/app.config');
 const dashboardData = require('../model/dashboard.model');
+
+const ROLE_LABELS = {
+  admin: 'ผู้ดูแลระบบ',
+  staff: 'พนักงานรับออเดอร์',
+  cashier: 'แคชเชียร์',
+  kitchen: 'ครัว',
+  customer: 'ลูกค้า',
+};
 
 const quickLinks = {
   admin: [
@@ -48,7 +55,7 @@ module.exports = {
       data: {
         stats,
         quickLinks: quickLinks[user.role] || [],
-        roleLabel: appConfig.roleLabels[user.role] || user.role,
+        roleLabel: ROLE_LABELS[user.role] || user.role,
       },
     };
   },

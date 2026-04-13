@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
-const appConfig = require('../config/app.config');
+
+const AUTH_COOKIE_NAME = 'token';
 
 const secret = process.env.JWT_SECRET || 'restaurant-order-secret';
 const blacklist = new Set();
@@ -7,7 +8,7 @@ const blacklist = new Set();
 function getToken(req) {
   const bearer = req.headers.authorization;
   if (bearer && bearer.startsWith('Bearer ')) return bearer.slice(7).trim();
-  return req.cookies?.[appConfig.authCookieName] ?? null;
+  return req.cookies?.[AUTH_COOKIE_NAME] ?? null;
 }
 
 function buildCookieOptions() {
@@ -60,11 +61,11 @@ module.exports = {
   issueToken: (user) => jwt.sign(normalizeUserPayload(user), secret, { expiresIn: '24h' }),
   setTokenCookie: (res, user) => {
     const token = jwt.sign(normalizeUserPayload(user), secret, { expiresIn: '24h' });
-    res.cookie(appConfig.authCookieName, token, buildCookieOptions());
+    res.cookie(AUTH_COOKIE_NAME, token, buildCookieOptions());
     return token;
   },
   clearTokenCookie: (res) => {
-    res.clearCookie(appConfig.authCookieName, buildCookieOptions());
+    res.clearCookie(AUTH_COOKIE_NAME, buildCookieOptions());
   },
   authenticate: (req, res, next) => {
     const token = getToken(req);
@@ -79,30 +80,30 @@ module.exports = {
     }
   },
   verifyToken: (req, res, next) => {
-    const token = req.cookies?.[appConfig.authCookieName];
-    if (!token) return redirectToLogin(req, res, '/auth/login');
-    if (blacklist.has(token)) return redirectToLogin(req, res, '/auth/login');
+    const token = req.cookies?.[AUTH_COOKIE_NAME];
+    if (!token) return redirectToLogin(req, res, '/login');
+    if (blacklist.has(token)) return redirectToLogin(req, res, '/login');
 
     try {
       req.user = verifyTokenValue(token);
       next();
     } catch (error) {
-      return redirectToLogin(req, res, '/auth/login');
+      return redirectToLogin(req, res, '/login');
     }
   },
   verifyCustomerToken: (req, res, next) => {
-    const token = req.cookies?.[appConfig.authCookieName];
-    if (!token) return redirectToLogin(req, res, '/customer/login');
-    if (blacklist.has(token)) return redirectToLogin(req, res, '/customer/login');
+    const token = req.cookies?.[AUTH_COOKIE_NAME];
+    if (!token) return redirectToLogin(req, res, '/login');
+    if (blacklist.has(token)) return redirectToLogin(req, res, '/login');
 
     try {
       req.user = verifyTokenValue(token);
       next();
     } catch (error) {
-      return redirectToLogin(req, res, '/customer/login');
+      return redirectToLogin(req, res, '/login');
     }
   },
-  requireRole: (roles, redirectPath = '/auth/login') => {
+  requireRole: (roles, redirectPath = '/login') => {
     const allowedRoles = Array.isArray(roles) ? roles : [roles];
     return (req, res, next) => {
       if (!req.user) return redirectToLogin(req, res, redirectPath);
@@ -124,5 +125,5 @@ module.exports = {
     next();
   },
   verify: (req, res, next) => module.exports.verifyToken(req, res, next),
-  role: (roles, redirectPath = '/auth/login') => module.exports.requireRole(roles, redirectPath),
+  role: (roles, redirectPath = '/login') => module.exports.requireRole(roles, redirectPath),
 };

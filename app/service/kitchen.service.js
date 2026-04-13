@@ -1,7 +1,8 @@
-const appConfig = require('../config/app.config');
 const db = require('../model/base.model');
 const orderData = require('../model/order.model');
 const orderService = require('./order.service');
+
+const KITCHEN_STATUSES = ['waiting', 'cooking', 'ready', 'served', 'cancelled'];
 
 function buildActorLabel(actor) {
   return actor?.display_name || actor?.username || 'system';
@@ -25,7 +26,7 @@ module.exports = {
       return { ok: false, message: 'ไม่มีสิทธิ์อัปเดตสถานะครัว' };
     }
 
-    if (!appConfig.kitchenStatuses.includes(nextStatus)) {
+    if (!KITCHEN_STATUSES.includes(nextStatus)) {
       return { ok: false, message: 'สถานะที่เลือกไม่ถูกต้อง' };
     }
 

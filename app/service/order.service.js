@@ -1,15 +1,21 @@
-const appConfig = require('../config/app.config');
 const db = require('../model/base.model');
 const adminData = require('../model/admin.model');
 const orderData = require('../model/order.model');
 const { buildOrderNumber, calculateTotals, deriveOrderStatus, roundMoney, toNumber } = require('../function/order.helper');
+
+const INTERNAL_ROLES = ['admin', 'staff', 'cashier', 'kitchen'];
+const ORDER_TYPES = ['dine_in', 'takeaway', 'delivery'];
+const DISCOUNT_TYPES = ['fixed', 'percent'];
+const PAYMENT_METHODS = ['cash', 'transfer', 'card'];
+const DEFAULT_SERVICE_RATE = 0.1;
+const DEFAULT_VAT_RATE = 0.07;
 
 function isAdmin(actor) {
   return actor?.role === 'admin';
 }
 
 function isInternal(actor) {
-  return actor && appConfig.internalRoles.includes(actor.role);
+  return actor && INTERNAL_ROLES.includes(actor.role);
 }
 
 function canAccessOrder(order, actor) {
@@ -145,7 +151,7 @@ module.exports = {
   },
   createOrder: async (actor, body = {}) => {
     const orderType = String(body.order_type || '').trim();
-    if (!appConfig.orderTypes.includes(orderType)) {
+    if (!ORDER_TYPES.includes(orderType)) {
       return { ok: false, message: 'กรุณาเลือกประเภทออเดอร์' };
     }
 
@@ -183,12 +189,12 @@ module.exports = {
       status: 'open',
       payment_status: 'unpaid',
       subtotal: 0,
-      discount_type: appConfig.discountTypes.includes(discountType) ? discountType : 'fixed',
+      discount_type: DISCOUNT_TYPES.includes(discountType) ? discountType : 'fixed',
       discount_value: discountValue,
       discount_amount: 0,
-      service_rate: appConfig.defaultServiceRate,
+      service_rate: DEFAULT_SERVICE_RATE,
       service_amount: 0,
-      vat_rate: appConfig.defaultVatRate,
+      vat_rate: DEFAULT_VAT_RATE,
       vat_amount: 0,
       net_total: 0,
       opened_at: openedAt,
@@ -404,7 +410,7 @@ module.exports = {
       return { ok: false, message: 'ออเดอร์ที่ส่งครัวแล้วไม่สามารถแก้ส่วนลดได้' };
     }
 
-    const discountType = appConfig.discountTypes.includes(body.discount_type) ? body.discount_type : 'fixed';
+    const discountType = DISCOUNT_TYPES.includes(body.discount_type) ? body.discount_type : 'fixed';
     const discountValue = Math.max(0, toNumber(body.discount_value));
 
     await db.withTransaction(async (connection) => {
@@ -500,7 +506,7 @@ module.exports = {
     }
 
     const paymentMethod = String(body.payment_method || '').trim();
-    if (!appConfig.paymentMethods.includes(paymentMethod)) {
+    if (!PAYMENT_METHODS.includes(paymentMethod)) {
       return { ok: false, message: 'กรุณาเลือกวิธีชำระเงิน' };
     }
 

@@ -1,5 +1,16 @@
 (function () {
-  const context = window.__APP_CONTEXT__ || {};
+  const context = Object.assign({}, window.__APP_CONTEXT__ || {});
+  context.currentPath = window.location.pathname;
+  context.query = Object.fromEntries(new URLSearchParams(window.location.search).entries());
+  context.alert = null;
+  if (context.query.success) {
+    context.alert = { type: 'success', message: context.query.success };
+  } else if (context.query.error) {
+    context.alert = { type: 'danger', message: context.query.error };
+  } else if (context.query.info) {
+    context.alert = { type: 'info', message: context.query.info };
+  }
+
   const appConfig = context.appConfig || {};
 
   function escapeHtml(value) {
@@ -114,6 +125,20 @@
     createLoadingCard,
     createEmptyState,
   };
+
+  if (context.alert && context.alert.message) {
+    setTimeout(function () {
+      window.alert(context.alert.message);
+    }, 100);
+  }
+
+  document.querySelectorAll('[data-nav-link]').forEach(function (link) {
+    var href = link.getAttribute('data-nav-link') || link.getAttribute('href') || '';
+    if (!href) return;
+    if (context.currentPath === href || (href !== '/' && context.currentPath.startsWith(href + '/'))) {
+      link.classList.add('active');
+    }
+  });
 
   const logoutButton = document.querySelector('[data-logout-button]');
   if (logoutButton) {

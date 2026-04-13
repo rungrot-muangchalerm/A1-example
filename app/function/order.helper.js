@@ -1,4 +1,6 @@
-const appConfig = require('../config/app.config');
+const DISCOUNT_TYPES = ['fixed', 'percent'];
+const DEFAULT_VAT_RATE = 0.07;
+const DEFAULT_SERVICE_RATE = 0.1;
 
 function toNumber(value, fallback = 0) {
   const number = Number(value);
@@ -9,14 +11,14 @@ function roundMoney(value) {
   return Number(toNumber(value).toFixed(2));
 }
 
-function calculateTotals(items, discountType = 'fixed', discountValue = 0, serviceRate = appConfig.defaultServiceRate, vatRate = appConfig.defaultVatRate) {
+function calculateTotals(items, discountType = 'fixed', discountValue = 0, serviceRate = DEFAULT_SERVICE_RATE, vatRate = DEFAULT_VAT_RATE) {
   const subtotal = roundMoney(
     items
       .filter((item) => item.kitchen_status !== 'cancelled')
       .reduce((sum, item) => sum + toNumber(item.line_total), 0)
   );
 
-  const normalizedDiscountType = appConfig.discountTypes.includes(discountType) ? discountType : 'fixed';
+  const normalizedDiscountType = DISCOUNT_TYPES.includes(discountType) ? discountType : 'fixed';
   const rawDiscountValue = Math.max(0, toNumber(discountValue));
   let discountAmount = rawDiscountValue;
 
@@ -26,8 +28,8 @@ function calculateTotals(items, discountType = 'fixed', discountValue = 0, servi
 
   discountAmount = roundMoney(Math.min(subtotal, discountAmount));
   const baseAfterDiscount = roundMoney(Math.max(0, subtotal - discountAmount));
-  const normalizedServiceRate = Math.max(0, toNumber(serviceRate, appConfig.defaultServiceRate));
-  const normalizedVatRate = Math.max(0, toNumber(vatRate, appConfig.defaultVatRate));
+  const normalizedServiceRate = Math.max(0, toNumber(serviceRate, DEFAULT_SERVICE_RATE));
+  const normalizedVatRate = Math.max(0, toNumber(vatRate, DEFAULT_VAT_RATE));
   const serviceAmount = roundMoney(baseAfterDiscount * normalizedServiceRate);
   const vatAmount = roundMoney((baseAfterDiscount + serviceAmount) * normalizedVatRate);
   const netTotal = roundMoney(baseAfterDiscount + serviceAmount + vatAmount);
