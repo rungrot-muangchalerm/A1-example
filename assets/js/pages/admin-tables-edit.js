@@ -1,6 +1,8 @@
-var loadAdminTablesEdit = function () {
+function loadAdminTablesEdit() {
   var root = document.getElementById('admin-tables-edit-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   var tableId = root.getAttribute('data-table-id');
   if (!tableId) {
@@ -14,40 +16,38 @@ var loadAdminTablesEdit = function () {
 
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
   var alertFragment = cloneTemplate('tables-edit-alert-template');
-  if (alertFragment) root.appendChild(alertFragment);
+  if (alertFragment) {
+    root.appendChild(alertFragment);
+  }
 
   var formFragment = cloneTemplate('tables-edit-form-template');
-  if (!formFragment) return;
+  if (!formFragment) {
+    return;
+  }
 
   var form = formFragment.querySelector('#admin-tables-edit-form');
-  var numInput = form.querySelector('input[name="table_number"]');
-  var seatsInput = form.querySelector('input[name="seat_count"]');
-  var isActiveSelect = form.querySelector('select[name="is_active"]');
-  var idInput = form.querySelector('input[name="table_id"]');
 
   fetch('/api/admin/tables', {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (!data.response.ok) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (!data.ok) {
       var errorFrag = cloneTemplate('tables-edit-error-template');
       if (errorFrag) {
-        errorFrag.querySelector('.alert').textContent = 'โหลดข้อมูลไม่สำเร็จ';
+        errorFrag.querySelector('.alert').textContent = data.message || 'โหลดข้อมูลไม่สำเร็จ';
         root.appendChild(errorFrag);
       }
       return;
     }
 
-    var tables = data.result.data?.tables || [];
+    var tables = data.data?.tables || [];
     var table = tables.find(function (t) { return String(t.id) === String(tableId); });
 
     if (!table) {
@@ -59,10 +59,10 @@ var loadAdminTablesEdit = function () {
       return;
     }
 
-    idInput.value = table.id;
-    numInput.value = table.table_number || '';
-    seatsInput.value = table.seat_count || 4;
-    isActiveSelect.value = table.is_active ? '1' : '0';
+    form.querySelector('input[name="table_id"]').value = table.id;
+    form.querySelector('input[name="table_number"]').value = table.table_number || '';
+    form.querySelector('input[name="seat_count"]').value = table.seat_count || 4;
+    form.querySelector('select[name="is_active"]').value = table.is_active ? '1' : '0';
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -71,7 +71,7 @@ var loadAdminTablesEdit = function () {
       submitBtn.textContent = 'กำลังบันทึก...';
 
       var formData = new FormData(form);
-      var data = {
+      var payload = {
         table_id: parseInt(formData.get('table_id') || 0, 10),
         table_number: String(formData.get('table_number') || '').trim(),
         seat_count: parseInt(formData.get('seat_count') || 0, 10),
@@ -82,10 +82,8 @@ var loadAdminTablesEdit = function () {
         credentials: 'include',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }).then(function (res) {
-        return res.json();
-      }).then(function (saveResult) {
+        body: JSON.stringify(payload)
+      }).then(res => res.json()).then(saveResult => {
         if (!saveResult.ok) {
           var alertDiv = document.getElementById('admin-tables-edit-alert');
           alertDiv.textContent = '';
@@ -110,6 +108,6 @@ var loadAdminTablesEdit = function () {
 
     root.appendChild(formFragment);
   });
-};
+}
 
 loadAdminTablesEdit();

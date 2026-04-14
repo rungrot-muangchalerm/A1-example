@@ -1,18 +1,26 @@
-var loadAdminTablesNew = function () {
+function loadAdminTablesNew() {
   var root = document.getElementById('admin-tables-new-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
   var alertFragment = cloneTemplate('tables-new-alert-template');
-  if (alertFragment) root.appendChild(alertFragment);
+  if (alertFragment) {
+    root.appendChild(alertFragment);
+  }
 
   var formFragment = cloneTemplate('tables-new-form-template');
-  if (!formFragment) return;
+  if (!formFragment) {
+    return;
+  }
 
   var form = formFragment.querySelector('#admin-tables-new-form');
 
@@ -23,7 +31,7 @@ var loadAdminTablesNew = function () {
     submitBtn.textContent = 'กำลังบันทึก...';
 
     var formData = new FormData(form);
-    var data = {
+    var payload = {
       table_number: String(formData.get('table_number') || '').trim(),
       seat_count: parseInt(formData.get('seat_count') || 0, 10),
       is_active: formData.get('is_active') === '1'
@@ -33,10 +41,8 @@ var loadAdminTablesNew = function () {
       credentials: 'include',
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    }).then(function (res) {
-      return res.json();
-    }).then(function (saveResult) {
+      body: JSON.stringify(payload)
+    }).then(res => res.json()).then(saveResult => {
       if (!saveResult.ok) {
         var alertDiv = document.getElementById('admin-tables-new-alert');
         alertDiv.textContent = '';
@@ -60,6 +66,6 @@ var loadAdminTablesNew = function () {
   });
 
   root.appendChild(formFragment);
-};
+}
 
 loadAdminTablesNew();

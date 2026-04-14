@@ -1,8 +1,8 @@
-var loadOrdersDetail = function () {
+function loadOrdersDetail() {
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
     takeaway: 'กลับบ้าน',
-    delivery: 'เดลิเวอรี',
+    delivery: 'เดลิเวอรี'
   };
   var ORDER_STATUS_LABELS = {
     open: 'เปิดออเดอร์',
@@ -12,48 +12,53 @@ var loadOrdersDetail = function () {
     served: 'เสิร์ฟแล้ว',
     paid: 'ชำระเงินแล้ว',
     closed: 'ปิดบิลแล้ว',
-    cancelled: 'ยกเลิก',
+    cancelled: 'ยกเลิก'
   };
   var PAYMENT_STATUS_LABELS = {
     unpaid: 'ยังไม่ชำระ',
-    paid: 'ชำระแล้ว',
+    paid: 'ชำระแล้ว'
   };
   var KITCHEN_STATUS_LABELS = {
     waiting: 'รอปรุง',
     cooking: 'กำลังปรุง',
     ready: 'พร้อมเสิร์ฟ',
     served: 'เสิร์ฟแล้ว',
-    cancelled: 'ยกเลิก',
+    cancelled: 'ยกเลิก'
   };
   var DISCOUNT_TYPES = ['fixed', 'percent'];
   var DISCOUNT_TYPE_LABELS = {
     fixed: 'จำนวนเงิน',
-    percent: 'เปอร์เซ็นต์',
+    percent: 'เปอร์เซ็นต์'
   };
   var PAYMENT_METHODS = ['cash', 'transfer', 'card'];
   var PAYMENT_METHOD_LABELS = {
     cash: 'เงินสด',
     transfer: 'โอนเงิน',
-    card: 'บัตร',
+    card: 'บัตร'
   };
+
   var root = document.getElementById('orders-detail-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   function formatMoney(value) {
     return new Intl.NumberFormat('th-TH', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     }).format(Number(value || 0));
   }
 
   function formatDateTime(value) {
-    if (!value) return '-';
+    if (!value) {
+      return '-';
+    }
     return new Date(value).toLocaleString('th-TH', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
-      minute: '2-digit',
+      minute: '2-digit'
     });
   }
 
@@ -82,11 +87,21 @@ var loadOrdersDetail = function () {
   }
 
   function getOrderBadgeClass(status) {
-    if (status === 'cancelled') return 'text-bg-danger';
-    if (status === 'closed') return 'text-bg-dark';
-    if (status === 'paid' || status === 'served') return 'text-bg-success';
-    if (status === 'ready') return 'text-bg-info';
-    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    if (status === 'cancelled') {
+      return 'text-bg-danger';
+    }
+    if (status === 'closed') {
+      return 'text-bg-dark';
+    }
+    if (status === 'paid' || status === 'served') {
+      return 'text-bg-success';
+    }
+    if (status === 'ready') {
+      return 'text-bg-info';
+    }
+    if (status === 'preparing' || status === 'submitted' || status === 'open') {
+      return 'text-bg-secondary';
+    }
     return 'text-bg-secondary';
   }
 
@@ -95,10 +110,18 @@ var loadOrdersDetail = function () {
   }
 
   function getKitchenBadgeClass(status) {
-    if (status === 'cancelled') return 'text-bg-danger';
-    if (status === 'served') return 'text-bg-success';
-    if (status === 'ready') return 'text-bg-info';
-    if (status === 'cooking') return 'text-bg-warning';
+    if (status === 'cancelled') {
+      return 'text-bg-danger';
+    }
+    if (status === 'served') {
+      return 'text-bg-success';
+    }
+    if (status === 'ready') {
+      return 'text-bg-info';
+    }
+    if (status === 'cooking') {
+      return 'text-bg-warning';
+    }
     return 'text-bg-secondary';
   }
 
@@ -131,19 +154,15 @@ var loadOrdersDetail = function () {
 
   fetch('/api/orders/' + encodeURIComponent(orderId), {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (!data.response.ok) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (!data.ok) {
       root.textContent = '';
-      root.appendChild(createErrorHtml(data.result.message || 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ'));
+      root.appendChild(createErrorHtml(data.message || 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ'));
       return;
     }
 
-    var resultData = data.result.data || {};
+    var resultData = data.data || {};
     var order = resultData.order || {};
     var items = resultData.items || [];
     var logs = resultData.logs || [];
@@ -156,7 +175,6 @@ var loadOrdersDetail = function () {
       return item.kitchen_status !== 'cancelled';
     });
 
-    // Build main content
     root.textContent = '';
 
     var alertDiv = document.createElement('div');
@@ -167,11 +185,9 @@ var loadOrdersDetail = function () {
     var section = document.createElement('section');
     section.className = 'row g-4';
 
-    // Left column
     var leftCol = document.createElement('div');
     leftCol.className = 'col-xl-8';
 
-    // Order header card
     var headerCard = document.createElement('div');
     headerCard.className = 'card shadow-sm mb-4 border-start border-4 border-primary';
     headerCard.innerHTML = '<div class="card-body"><div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3"><div><h1 class="h3 fw-bold mb-1"></h1><p class="text-muted mb-0"><span class="me-2"></span> | <span class="ms-2"></span></p></div><div class="text-end"><div class="order-status"></div><div class="mt-1 payment-status"></div></div></div><div class="row g-3 mt-2"><div class="col-md-4"><span class="text-muted">โต๊ะ:</span> <strong class="table-display"></strong></div><div class="col-md-4"><span class="text-muted">ผู้ติดต่อ:</span> <strong class="contact-display"></strong></div><div class="col-md-4"><span class="text-muted">เบอร์โทร:</span> <strong class="phone-display"></strong></div></div></div>';
@@ -194,7 +210,6 @@ var loadOrdersDetail = function () {
     headerCard.querySelector('.phone-display').textContent = order.contact_phone || '-';
     leftCol.appendChild(headerCard);
 
-    // Add item form (if editable)
     if (editable) {
       var addItemCard = document.createElement('div');
       addItemCard.className = 'card shadow-sm mb-4';
@@ -211,7 +226,6 @@ var loadOrdersDetail = function () {
       leftCol.appendChild(addItemCard);
     }
 
-    // Items table
     var itemsCard = document.createElement('div');
     itemsCard.className = 'card shadow-sm mb-4';
     itemsCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">รายการอาหาร</h2><div class="table-responsive"><table class="table align-middle"><thead class="table-light"><tr><th>เมนู</th><th>สถานะ</th><th>จำนวน/ราคา</th><th>จัดการ</th></tr></thead><tbody></tbody></table></div></div>';
@@ -280,7 +294,6 @@ var loadOrdersDetail = function () {
     }
     leftCol.appendChild(itemsCard);
 
-    // Logs
     var logsCard = document.createElement('div');
     logsCard.className = 'card shadow-sm';
     logsCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">ประวัติการทำรายการ</h2><ul class="list-group list-group-flush"></ul></div>';
@@ -306,18 +319,15 @@ var loadOrdersDetail = function () {
 
     section.appendChild(leftCol);
 
-    // Right column
     var rightCol = document.createElement('div');
     rightCol.className = 'col-xl-4';
 
-    // Summary card
     var summaryCard = document.createElement('div');
     summaryCard.className = 'card shadow-sm mb-4';
     summaryCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">สรุปราคา</h2><div class="summary-content"></div></div>';
 
     var summaryContent = summaryCard.querySelector('.summary-content');
 
-    // Discount form (if editable)
     if (editable) {
       var discountForm = document.createElement('form');
       discountForm.id = 'orders-discount-form';
@@ -329,7 +339,9 @@ var loadOrdersDetail = function () {
         var option = document.createElement('option');
         option.value = type;
         option.textContent = getDiscountTypeLabel(type);
-        if (order.discount_type === type) option.selected = true;
+        if (order.discount_type === type) {
+          option.selected = true;
+        }
         discountTypeSelect.appendChild(option);
       });
       discountForm.querySelector('input[name="discount_value"]').value = order.discount_value || 0;
@@ -345,7 +357,6 @@ var loadOrdersDetail = function () {
 
     rightCol.appendChild(summaryCard);
 
-    // Submit to kitchen button (if editable and has items)
     if (editable && activeItems.length) {
       var submitDiv = document.createElement('div');
       submitDiv.className = 'd-grid mb-4';
@@ -353,7 +364,6 @@ var loadOrdersDetail = function () {
       rightCol.appendChild(submitDiv);
     }
 
-    // Payment form (if not paid and not cancelled)
     if (order.payment_status !== 'paid' && order.status !== 'cancelled') {
       var paymentCard = document.createElement('div');
       paymentCard.className = 'card shadow-sm mb-4';
@@ -370,7 +380,6 @@ var loadOrdersDetail = function () {
       rightCol.appendChild(paymentCard);
     }
 
-    // Payment info (if payment exists)
     if (payment) {
       var paymentInfoCard = document.createElement('div');
       paymentInfoCard.className = 'card shadow-sm mb-4';
@@ -382,7 +391,6 @@ var loadOrdersDetail = function () {
       rightCol.appendChild(paymentInfoCard);
     }
 
-    // Close button (if paid and not closed)
     if (order.payment_status === 'paid' && order.status !== 'closed') {
       var closeDiv = document.createElement('div');
       closeDiv.className = 'd-grid';
@@ -393,7 +401,6 @@ var loadOrdersDetail = function () {
     section.appendChild(rightCol);
     root.appendChild(section);
 
-    // Event listeners
     root.addEventListener('submit', function (event) {
       var form = event.target;
       if (form.id === 'orders-add-item-form') {
@@ -449,10 +456,8 @@ var loadOrdersDetail = function () {
         credentials: 'include',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).then(function (res) {
-        return res.json();
-      }).then(function (saveResult) {
+        body: JSON.stringify(payload)
+      }).then(res => res.json()).then(saveResult => {
         if (!saveResult.ok) {
           var alertDiv = document.createElement('div');
           alertDiv.className = 'alert alert-danger alert-dismissible fade show';
@@ -470,5 +475,6 @@ var loadOrdersDetail = function () {
       });
     }
   });
-};
+}
+
 loadOrdersDetail();

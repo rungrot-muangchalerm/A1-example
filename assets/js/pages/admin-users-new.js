@@ -1,37 +1,35 @@
-var loadAdminUsersNew = function () {
+function loadAdminUsersNew() {
   var root = document.getElementById('admin-users-new-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
-  // Helper to clone template from root
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
-  // Show alert
   var alertFragment = cloneTemplate('users-new-alert-template');
   if (alertFragment) {
     root.appendChild(alertFragment);
   }
 
-  // Show form
   var formFragment = cloneTemplate('users-new-form-template');
-  if (!formFragment) return;
+  if (!formFragment) {
+    return;
+  }
 
-  // Load roles into select
   var roleSelect = formFragment.querySelector('select[name="role"]');
 
   fetch('/api/admin/users', {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (data.response.ok && data.result.data?.roles) {
-      data.result.data.roles.forEach(function (role) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (data.ok && data.data?.roles) {
+      data.data.roles.forEach(function (role) {
         var option = document.createElement('option');
         option.value = role.name;
         option.textContent = role.display_name;
@@ -40,7 +38,6 @@ var loadAdminUsersNew = function () {
     }
   });
 
-  // Bind form submit
   var form = formFragment.querySelector('#admin-users-new-form');
   form.addEventListener('submit', function (event) {
     event.preventDefault();
@@ -49,7 +46,7 @@ var loadAdminUsersNew = function () {
     submitBtn.textContent = 'กำลังบันทึก...';
 
     var formData = new FormData(form);
-    var data = {
+    var payload = {
       role: String(formData.get('role') || '').trim(),
       username: String(formData.get('username') || '').trim(),
       password: String(formData.get('password') || ''),
@@ -61,10 +58,8 @@ var loadAdminUsersNew = function () {
       credentials: 'include',
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    }).then(function (res) {
-      return res.json();
-    }).then(function (saveResult) {
+      body: JSON.stringify(payload)
+    }).then(res => res.json()).then(saveResult => {
       if (!saveResult.ok) {
         var alertDiv = document.getElementById('admin-users-new-alert');
         alertDiv.textContent = '';
@@ -88,6 +83,6 @@ var loadAdminUsersNew = function () {
   });
 
   root.appendChild(formFragment);
-};
+}
 
 loadAdminUsersNew();

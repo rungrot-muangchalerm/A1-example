@@ -1,8 +1,8 @@
-var loadCustomerOrderDetail = function () {
+function loadCustomerOrderDetail() {
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
     takeaway: 'กลับบ้าน',
-    delivery: 'เดลิเวอรี',
+    delivery: 'เดลิเวอรี'
   };
   var ORDER_STATUS_LABELS = {
     open: 'เปิดออเดอร์',
@@ -12,33 +12,38 @@ var loadCustomerOrderDetail = function () {
     served: 'เสิร์ฟแล้ว',
     paid: 'ชำระเงินแล้ว',
     closed: 'ปิดบิลแล้ว',
-    cancelled: 'ยกเลิก',
+    cancelled: 'ยกเลิก'
   };
   var KITCHEN_STATUS_LABELS = {
     waiting: 'รอปรุง',
     cooking: 'กำลังปรุง',
     ready: 'พร้อมเสิร์ฟ',
     served: 'เสิร์ฟแล้ว',
-    cancelled: 'ยกเลิก',
+    cancelled: 'ยกเลิก'
   };
+
   var root = document.getElementById('customer-order-detail-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   function formatMoney(value) {
     return new Intl.NumberFormat('th-TH', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     }).format(Number(value || 0));
   }
 
   function formatDateTime(value) {
-    if (!value) return '-';
+    if (!value) {
+      return '-';
+    }
     return new Date(value).toLocaleString('th-TH', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
-      minute: '2-digit',
+      minute: '2-digit'
     });
   }
 
@@ -55,19 +60,37 @@ var loadCustomerOrderDetail = function () {
   }
 
   function getOrderBadgeClass(status) {
-    if (status === 'cancelled') return 'text-bg-danger';
-    if (status === 'closed') return 'text-bg-dark';
-    if (status === 'paid' || status === 'served') return 'text-bg-success';
-    if (status === 'ready') return 'text-bg-info';
-    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    if (status === 'cancelled') {
+      return 'text-bg-danger';
+    }
+    if (status === 'closed') {
+      return 'text-bg-dark';
+    }
+    if (status === 'paid' || status === 'served') {
+      return 'text-bg-success';
+    }
+    if (status === 'ready') {
+      return 'text-bg-info';
+    }
+    if (status === 'preparing' || status === 'submitted' || status === 'open') {
+      return 'text-bg-secondary';
+    }
     return 'text-bg-secondary';
   }
 
   function getKitchenBadgeClass(status) {
-    if (status === 'cancelled') return 'text-bg-danger';
-    if (status === 'served') return 'text-bg-success';
-    if (status === 'ready') return 'text-bg-info';
-    if (status === 'cooking') return 'text-bg-warning';
+    if (status === 'cancelled') {
+      return 'text-bg-danger';
+    }
+    if (status === 'served') {
+      return 'text-bg-success';
+    }
+    if (status === 'ready') {
+      return 'text-bg-info';
+    }
+    if (status === 'cooking') {
+      return 'text-bg-warning';
+    }
     return 'text-bg-secondary';
   }
 
@@ -89,22 +112,18 @@ var loadCustomerOrderDetail = function () {
 
   fetch('/api/orders/' + encodeURIComponent(orderId), {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (!data.response.ok) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (!data.ok) {
       root.textContent = '';
       var alertDiv = document.createElement('div');
       alertDiv.className = 'alert alert-danger';
-      alertDiv.textContent = data.result.message || 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ';
+      alertDiv.textContent = data.message || 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ';
       root.appendChild(alertDiv);
       return;
     }
 
-    var resultData = data.result.data || {};
+    var resultData = data.data || {};
     var order = resultData.order || {};
     var items = resultData.items || [];
     var menuItems = resultData.menuItems || [];
@@ -125,11 +144,9 @@ var loadCustomerOrderDetail = function () {
     var section = document.createElement('section');
     section.className = 'row g-4';
 
-    // Left column
     var leftCol = document.createElement('div');
     leftCol.className = 'col-xl-8';
 
-    // Order header
     var headerCard = document.createElement('div');
     headerCard.className = 'card form-card mb-4';
     headerCard.innerHTML = '<div class="card-body"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><div><h1 class="h3 fw-bold mb-1 order-number"></h1><p class="muted-note mb-0 order-meta"></p></div><div class="order-status"></div></div><div class="row g-3"><div class="col-md-6"><strong>ผู้ติดต่อ:</strong> <span class="contact-name"></span></div><div class="col-md-6"><strong>เบอร์โทร:</strong> <span class="contact-phone"></span></div></div></div>';
@@ -145,7 +162,6 @@ var loadCustomerOrderDetail = function () {
     headerCard.querySelector('.contact-phone').textContent = order.contact_phone || '-';
     leftCol.appendChild(headerCard);
 
-    // Add item form (if editable)
     if (editable) {
       var addItemCard = document.createElement('div');
       addItemCard.className = 'card form-card mb-4';
@@ -162,7 +178,6 @@ var loadCustomerOrderDetail = function () {
       leftCol.appendChild(addItemCard);
     }
 
-    // Items table
     var itemsCard = document.createElement('div');
     itemsCard.className = 'card form-card';
     itemsCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">รายการอาหารในออเดอร์</h2><div class="table-responsive"><table class="table align-middle"><thead><tr><th>เมนู</th><th>สถานะ</th><th>จำนวน/ราคา</th><th>จัดการ</th></tr></thead><tbody></tbody></table></div></div>';
@@ -228,11 +243,9 @@ var loadCustomerOrderDetail = function () {
     leftCol.appendChild(itemsCard);
     section.appendChild(leftCol);
 
-    // Right column
     var rightCol = document.createElement('div');
     rightCol.className = 'col-xl-4';
 
-    // Summary
     var summaryCard = document.createElement('div');
     summaryCard.className = 'card form-card mb-4';
     summaryCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">สรุปราคา</h2><div class="d-flex justify-content-between mb-2"><span>Subtotal</span><strong class="subtotal"></strong></div><div class="d-flex justify-content-between mb-2"><span>Discount</span><strong class="discount"></strong></div><div class="d-flex justify-content-between mb-2"><span>Service</span><strong class="service"></strong></div><div class="d-flex justify-content-between mb-2"><span>VAT</span><strong class="vat"></strong></div><hr><div class="d-flex justify-content-between h5 mb-0"><span>Net Total</span><strong class="net-total"></strong></div></div>';
@@ -243,7 +256,6 @@ var loadCustomerOrderDetail = function () {
     summaryCard.querySelector('.net-total').textContent = formatMoney(order.net_total);
     rightCol.appendChild(summaryCard);
 
-    // Submit button (if editable and has items)
     if (editable && activeItems.length) {
       var submitDiv = document.createElement('div');
       submitDiv.className = 'd-grid mb-4';
@@ -251,7 +263,6 @@ var loadCustomerOrderDetail = function () {
       rightCol.appendChild(submitDiv);
     }
 
-    // Logs
     var logsCard = document.createElement('div');
     logsCard.className = 'card form-card';
     logsCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">ประวัติการทำรายการ</h2><ul class="list-group list-group-flush"></ul></div>';
@@ -278,7 +289,6 @@ var loadCustomerOrderDetail = function () {
     section.appendChild(rightCol);
     root.appendChild(section);
 
-    // Event listeners
     root.addEventListener('submit', function (event) {
       var form = event.target;
       if (form.id === 'customer-order-add-item-form') {
@@ -311,10 +321,8 @@ var loadCustomerOrderDetail = function () {
         credentials: 'include',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).then(function (res) {
-        return res.json();
-      }).then(function (saveResult) {
+        body: JSON.stringify(payload)
+      }).then(res => res.json()).then(saveResult => {
         if (!saveResult.ok) {
           var alertDiv = document.createElement('div');
           alertDiv.className = 'alert alert-danger alert-dismissible fade show';
@@ -332,5 +340,6 @@ var loadCustomerOrderDetail = function () {
       });
     }
   });
-};
+}
+
 loadCustomerOrderDetail();

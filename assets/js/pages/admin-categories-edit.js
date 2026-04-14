@@ -1,6 +1,8 @@
-var loadAdminCategoriesEdit = function () {
+function loadAdminCategoriesEdit() {
   var root = document.getElementById('admin-categories-edit-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   var categoryId = root.getAttribute('data-category-id');
   if (!categoryId) {
@@ -14,40 +16,38 @@ var loadAdminCategoriesEdit = function () {
 
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
   var alertFragment = cloneTemplate('categories-edit-alert-template');
-  if (alertFragment) root.appendChild(alertFragment);
+  if (alertFragment) {
+    root.appendChild(alertFragment);
+  }
 
   var formFragment = cloneTemplate('categories-edit-form-template');
-  if (!formFragment) return;
+  if (!formFragment) {
+    return;
+  }
 
   var form = formFragment.querySelector('#admin-categories-edit-form');
-  var nameInput = form.querySelector('input[name="name"]');
-  var sortInput = form.querySelector('input[name="sort_order"]');
-  var isActiveSelect = form.querySelector('select[name="is_active"]');
-  var idInput = form.querySelector('input[name="category_id"]');
 
   fetch('/api/admin/categories', {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (!data.response.ok) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (!data.ok) {
       var errorFrag = cloneTemplate('categories-edit-error-template');
       if (errorFrag) {
-        errorFrag.querySelector('.alert').textContent = 'โหลดข้อมูลไม่สำเร็จ';
+        errorFrag.querySelector('.alert').textContent = data.message || 'โหลดข้อมูลไม่สำเร็จ';
         root.appendChild(errorFrag);
       }
       return;
     }
 
-    var categories = data.result.data?.categories || [];
+    var categories = data.data?.categories || [];
     var category = categories.find(function (c) { return String(c.id) === String(categoryId); });
 
     if (!category) {
@@ -59,10 +59,10 @@ var loadAdminCategoriesEdit = function () {
       return;
     }
 
-    idInput.value = category.id;
-    nameInput.value = category.name || '';
-    sortInput.value = category.sort_order || 0;
-    isActiveSelect.value = category.is_active ? '1' : '0';
+    form.querySelector('input[name="category_id"]').value = category.id;
+    form.querySelector('input[name="name"]').value = category.name || '';
+    form.querySelector('input[name="sort_order"]').value = category.sort_order || 0;
+    form.querySelector('select[name="is_active"]').value = category.is_active ? '1' : '0';
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -71,7 +71,7 @@ var loadAdminCategoriesEdit = function () {
       submitBtn.textContent = 'กำลังบันทึก...';
 
       var formData = new FormData(form);
-      var data = {
+      var payload = {
         category_id: parseInt(formData.get('category_id') || 0, 10),
         name: String(formData.get('name') || '').trim(),
         sort_order: parseInt(formData.get('sort_order') || 0, 10),
@@ -82,10 +82,8 @@ var loadAdminCategoriesEdit = function () {
         credentials: 'include',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }).then(function (res) {
-        return res.json();
-      }).then(function (saveResult) {
+        body: JSON.stringify(payload)
+      }).then(res => res.json()).then(saveResult => {
         if (!saveResult.ok) {
           var alertDiv = document.getElementById('admin-categories-edit-alert');
           alertDiv.textContent = '';
@@ -110,6 +108,6 @@ var loadAdminCategoriesEdit = function () {
 
     root.appendChild(formFragment);
   });
-};
+}
 
 loadAdminCategoriesEdit();

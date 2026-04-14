@@ -25,7 +25,7 @@ fetch('/api/auth/me', {
     document.getElementById('login').classList.add('d-none');
     document.getElementById('usernamea').classList.remove('d-none');
     document.getElementById('main-nav-user-name').textContent = data.display_name || data.username;
-    document.getElementById('main-nav-user-role').textContent = `(${data.role})`;
+    document.getElementById('main-nav-user-role').textContent = '(' + data.role + ')';
     document.getElementById('logout').classList.remove('d-none');
     document.getElementById('logout').classList.remove('d-none');
   }
@@ -43,7 +43,7 @@ fetch('/api/auth/me', {
     document.getElementById('login').classList.add('d-none');
     document.getElementById('usernamea').classList.remove('d-none');
     document.getElementById('main-nav-user-name').textContent = data.display_name || data.username;
-    document.getElementById('main-nav-user-role').textContent = `(${data.role})`;
+    document.getElementById('main-nav-user-role').textContent = '(' + data.role + ')';
     document.getElementById('logout').classList.remove('d-none');
     document.getElementById('logout').classList.remove('d-none');
   }
@@ -60,7 +60,7 @@ fetch('/api/auth/me', {
     document.getElementById('login').classList.add('d-none');
     document.getElementById('usernamea').classList.remove('d-none');
     document.getElementById('main-nav-user-name').textContent = data.display_name || data.username;
-    document.getElementById('main-nav-user-role').textContent = `(${data.role})`;
+    document.getElementById('main-nav-user-role').textContent = '(' + data.role + ')';
     document.getElementById('logout').classList.remove('d-none');
     document.getElementById('logout').classList.remove('d-none');
   }
@@ -73,7 +73,7 @@ fetch('/api/auth/me', {
     document.getElementById('login').classList.add('d-none');
     document.getElementById('usernamea').classList.remove('d-none');
     document.getElementById('main-nav-user-name').textContent = data.display_name || data.username;
-    document.getElementById('main-nav-user-role').textContent = `(${data.role})`;
+    document.getElementById('main-nav-user-role').textContent = '(' + data.role + ')';
     document.getElementById('logout').classList.remove('d-none');
     document.getElementById('logout').classList.remove('d-none');
   }
@@ -86,12 +86,11 @@ fetch('/api/auth/me', {
     document.getElementById('login').classList.add('d-none');
     document.getElementById('usernamea').classList.remove('d-none');
     document.getElementById('main-nav-user-name').textContent = data.display_name || data.username;
-    document.getElementById('main-nav-user-role').textContent = `(${data.role})`;
+    document.getElementById('main-nav-user-role').textContent = '(' + data.role + ')';
     document.getElementById('logout').classList.remove('d-none');
     document.getElementById('logout').classList.remove('d-none');
   }
-})
-
+});
 
 function logout() {
   fetch('/api/auth/logout', {

@@ -1,33 +1,36 @@
-var loadAdminMenuNew = function () {
+function loadAdminMenuNew() {
   var root = document.getElementById('admin-menu-new-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
   var alertFragment = cloneTemplate('menu-new-alert-template');
-  if (alertFragment) root.appendChild(alertFragment);
+  if (alertFragment) {
+    root.appendChild(alertFragment);
+  }
 
   var formFragment = cloneTemplate('menu-new-form-template');
-  if (!formFragment) return;
+  if (!formFragment) {
+    return;
+  }
 
   var form = formFragment.querySelector('#admin-menu-new-form');
   var categorySelect = form.querySelector('.menu-category-select');
 
-  // Load categories
   fetch('/api/admin/menu', {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (data.response.ok && data.result.data?.categories) {
-      data.result.data.categories.forEach(function (cat) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (data.ok && data.data?.categories) {
+      data.data.categories.forEach(function (cat) {
         var option = document.createElement('option');
         option.value = cat.id;
         option.textContent = cat.name;
@@ -47,10 +50,8 @@ var loadAdminMenuNew = function () {
     fetch('/api/admin/menu/save', {
       credentials: 'include',
       method: 'POST',
-      body: formData,
-    }).then(function (res) {
-      return res.json();
-    }).then(function (saveResult) {
+      body: formData
+    }).then(res => res.json()).then(saveResult => {
       if (!saveResult.ok) {
         var alertDiv = document.getElementById('admin-menu-new-alert');
         alertDiv.textContent = '';
@@ -74,6 +75,6 @@ var loadAdminMenuNew = function () {
   });
 
   root.appendChild(formFragment);
-};
+}
 
 loadAdminMenuNew();

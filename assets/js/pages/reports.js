@@ -1,32 +1,37 @@
-var loadReports = function () {
+function loadReports() {
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
     takeaway: 'กลับบ้าน',
-    delivery: 'เดลิเวอรี',
+    delivery: 'เดลิเวอรี'
   };
   var PAYMENT_METHOD_LABELS = {
     cash: 'เงินสด',
     transfer: 'โอนเงิน',
-    card: 'บัตร',
+    card: 'บัตร'
   };
+
   var root = document.getElementById('reports-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   function formatMoney(value) {
     return new Intl.NumberFormat('th-TH', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     }).format(Number(value || 0));
   }
 
   function formatDateTime(value) {
-    if (!value) return '-';
+    if (!value) {
+      return '-';
+    }
     return new Date(value).toLocaleString('th-TH', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
-      minute: '2-digit',
+      minute: '2-digit'
     });
   }
 
@@ -43,7 +48,9 @@ var loadReports = function () {
     Object.entries(query || {}).forEach(function (entry) {
       var key = entry[0];
       var value = entry[1];
-      if (value === undefined || value === null || value === '') return;
+      if (value === undefined || value === null || value === '') {
+        return;
+      }
       params.set(key, value);
     });
     return params.toString();
@@ -52,7 +59,7 @@ var loadReports = function () {
   var urlParams = new URLSearchParams(window.location.search);
   var queryString = buildQuery({
     date_from: urlParams.get('date_from') || '',
-    date_to: urlParams.get('date_to') || '',
+    date_to: urlParams.get('date_to') || ''
   });
 
   root.textContent = '';
@@ -63,27 +70,22 @@ var loadReports = function () {
 
   fetch('/api/reports' + (queryString ? '?' + queryString : ''), {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (!data.response.ok) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (!data.ok) {
       root.textContent = '';
       var alertDiv = document.createElement('div');
       alertDiv.className = 'alert alert-danger';
-      alertDiv.textContent = data.result.message || 'โหลดรายงานไม่สำเร็จ';
+      alertDiv.textContent = data.message || 'โหลดรายงานไม่สำเร็จ';
       root.appendChild(alertDiv);
       return;
     }
 
-    var resultData = data.result.data || {};
+    var resultData = data.data || {};
     var filters = resultData.filters || {};
 
     root.textContent = '';
 
-    // Filter section
     var filterSection = document.createElement('section');
     filterSection.className = 'card form-card mb-4';
     filterSection.innerHTML = '<div class="card-body"><h1 class="h3 fw-bold mb-3">รายงาน</h1><form id="reports-filter-form" class="row g-3"><div class="col-md-3"><label class="form-label">วันที่เริ่มต้น</label><input class="form-control" type="date" name="date_from"></div><div class="col-md-3"><label class="form-label">วันที่สิ้นสุด</label><input class="form-control" type="date" name="date_to"></div><div class="col-md-6 d-flex align-items-end gap-2"><button class="btn btn-primary" type="submit">ดูรายงาน</button><a class="btn btn-outline-secondary" href="/reports">ล้างตัวกรอง</a></div></form></div>';
@@ -91,7 +93,6 @@ var loadReports = function () {
     filterSection.querySelector('input[name="date_to"]').value = filters.dateTo || '';
     root.appendChild(filterSection);
 
-    // Summary section
     var summarySection = document.createElement('section');
     summarySection.className = 'row g-4 mb-4';
     summarySection.innerHTML = '<div class="col-md-3"><div class="card summary-card h-100"><div class="card-body"><p class="muted-note mb-2">ออเดอร์ทั้งหมด</p><h2 class="h4 fw-bold mb-0 summary-orders"></h2></div></div></div><div class="col-md-3"><div class="card summary-card h-100"><div class="card-body"><p class="muted-note mb-2">ยอดขายรวม</p><h2 class="h4 fw-bold mb-0 summary-sales"></h2></div></div></div><div class="col-md-3"><div class="card summary-card h-100"><div class="card-body"><p class="muted-note mb-2">ออเดอร์ยกเลิก</p><h2 class="h4 fw-bold mb-0 summary-cancelled"></h2></div></div></div><div class="col-md-3"><div class="card summary-card h-100"><div class="card-body"><p class="muted-note mb-2">ออเดอร์ค้างชำระ</p><h2 class="h4 fw-bold mb-0 summary-unpaid"></h2></div></div></div>';
@@ -101,11 +102,9 @@ var loadReports = function () {
     summarySection.querySelector('.summary-unpaid').textContent = resultData.summary?.unpaid_orders || 0;
     root.appendChild(summarySection);
 
-    // Tables section
     var tablesSection = document.createElement('section');
     tablesSection.className = 'row g-4';
 
-    // Daily Sales
     var dailySalesCol = document.createElement('div');
     dailySalesCol.className = 'col-xl-6';
     var dailySalesTable = createDataTable('ยอดขายรายวัน', ['วันที่', 'จำนวนออเดอร์', 'ยอดขาย'], resultData.dailySales || [], function (row) {
@@ -114,7 +113,6 @@ var loadReports = function () {
     dailySalesCol.appendChild(dailySalesTable);
     tablesSection.appendChild(dailySalesCol);
 
-    // Top Menu Items
     var topItemsCol = document.createElement('div');
     topItemsCol.className = 'col-xl-6';
     var topItemsTable = createDataTable('เมนูขายดี', ['เมนู', 'จำนวน', 'ยอดขาย'], resultData.topMenuItems || [], function (row) {
@@ -123,7 +121,6 @@ var loadReports = function () {
     topItemsCol.appendChild(topItemsTable);
     tablesSection.appendChild(topItemsCol);
 
-    // Orders by Type
     var ordersTypeCol = document.createElement('div');
     ordersTypeCol.className = 'col-xl-6';
     var ordersTypeTable = createDataTable('จำนวนออเดอร์ตามประเภท', ['ประเภท', 'จำนวนออเดอร์', 'ยอดขาย'], resultData.ordersByType || [], function (row) {
@@ -132,7 +129,6 @@ var loadReports = function () {
     ordersTypeCol.appendChild(ordersTypeTable);
     tablesSection.appendChild(ordersTypeCol);
 
-    // Sales by Payment Method
     var salesPaymentCol = document.createElement('div');
     salesPaymentCol.className = 'col-xl-6';
     var salesPaymentTable = createDataTable('ยอดขายตามวิธีชำระเงิน', ['วิธีชำระ', 'จำนวนครั้ง', 'ยอดเงิน'], resultData.salesByPaymentMethod || [], function (row) {
@@ -141,7 +137,6 @@ var loadReports = function () {
     salesPaymentCol.appendChild(salesPaymentTable);
     tablesSection.appendChild(salesPaymentCol);
 
-    // Edited or Cancelled Orders
     var editedCol = document.createElement('div');
     editedCol.className = 'col-12';
     var editedTable = createDataTable('ออเดอร์ที่ถูกแก้ไขหรือยกเลิก', ['เวลา', 'ออเดอร์', 'การกระทำ', 'ผู้ทำรายการ'], resultData.editedOrCancelledOrders || [], function (row) {
@@ -152,7 +147,6 @@ var loadReports = function () {
 
     root.appendChild(tablesSection);
 
-    // Bind filter form
     document.getElementById('reports-filter-form').addEventListener('submit', function (event) {
       event.preventDefault();
       var payload = Object.fromEntries(new FormData(event.currentTarget).entries());
@@ -218,5 +212,6 @@ var loadReports = function () {
 
     return card;
   }
-};
+}
+
 loadReports();

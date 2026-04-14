@@ -1,15 +1,17 @@
-var loadAdminTables = function () {
+function loadAdminTables() {
   var root = document.getElementById('admin-tables-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
-  // Helper to clone template from root
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
-  // Helper to clear rendered content (keep templates)
   function clearContent() {
     var children = root.children;
     for (var i = children.length - 1; i >= 0; i--) {
@@ -19,7 +21,6 @@ var loadAdminTables = function () {
     }
   }
 
-  // Show loading
   clearContent();
   var loadingFragment = cloneTemplate('tables-loading-template');
   if (loadingFragment) {
@@ -28,25 +29,23 @@ var loadAdminTables = function () {
 
   fetch('/api/admin/tables', {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
     clearContent();
 
-    if (!data.response.ok) {
+    if (!data.ok) {
       var errorFragment = cloneTemplate('tables-error-template');
       if (errorFragment) {
         var msgEl = errorFragment.querySelector('.message');
-        if (msgEl) msgEl.textContent = data.result.message || 'โหลดข้อมูลโต๊ะไม่สำเร็จ';
+        if (msgEl) {
+          msgEl.textContent = data.message || 'โหลดข้อมูลโต๊ะไม่สำเร็จ';
+        }
         root.appendChild(errorFragment);
       }
       return;
     }
 
-    var tables = data.result.data?.tables || [];
+    var tables = data.data?.tables || [];
 
     if (tables.length === 0) {
       var emptyFragment = cloneTemplate('tables-empty-template');
@@ -56,64 +55,68 @@ var loadAdminTables = function () {
       return;
     }
 
-    // Build table
     var tableFragment = cloneTemplate('tables-table-template');
-    if (!tableFragment) return;
+    if (!tableFragment) {
+      return;
+    }
 
     var tbody = tableFragment.querySelector('.tables-tbody');
-    if (!tbody) return;
+    if (!tbody) {
+      return;
+    }
 
     tables.forEach(function (table) {
       var rowFragment = cloneTemplate('table-row-template');
-      if (!rowFragment) return;
+      if (!rowFragment) {
+        return;
+      }
 
-      // Set table number
       var numEl = rowFragment.querySelector('.table-number');
-      if (numEl) numEl.textContent = 'โต๊ะ ' + (table.table_number || '');
+      if (numEl) {
+        numEl.textContent = 'โต๊ะ ' + (table.table_number || '');
+      }
 
-      // Set seats
       var seatsEl = rowFragment.querySelector('.table-seats');
-      if (seatsEl) seatsEl.textContent = (table.seat_count || 0) + ' ที่นั่ง';
+      if (seatsEl) {
+        seatsEl.textContent = (table.seat_count || 0) + ' ที่นั่ง';
+      }
 
-      // Set code
       var codeEl = rowFragment.querySelector('.table-code');
-      if (codeEl) codeEl.textContent = table.table_code || '';
+      if (codeEl) {
+        codeEl.textContent = table.table_code || '';
+      }
 
-      // Set active status
       var activeEl = rowFragment.querySelector('.table-active-badge');
       if (activeEl) {
         activeEl.textContent = table.is_active ? 'ใช้งาน' : 'ปิดใช้งาน';
         activeEl.classList.add(table.is_active ? 'bg-success' : 'bg-danger');
       }
 
-      // Set occupied status
       var occEl = rowFragment.querySelector('.table-occupied-badge');
       if (occEl) {
         occEl.textContent = table.is_occupied ? 'ไม่ว่าง' : 'ว่าง';
         occEl.classList.add(table.is_occupied ? 'bg-warning' : 'bg-secondary');
       }
 
-      // Set edit link
       var editLink = rowFragment.querySelector('.table-edit-link');
       if (editLink) {
         editLink.href = '/admin/tables/' + table.id + '/edit';
       }
 
-      // Set deactivate button
       var deactivateBtn = rowFragment.querySelector('.table-deactivate-btn');
       if (deactivateBtn && table.is_active) {
         deactivateBtn.style.display = 'inline-block';
         deactivateBtn.addEventListener('click', function () {
-          if (!confirm('ต้องการปิดใช้งานโต๊ะนี้?')) return;
+          if (!confirm('ต้องการปิดใช้งานโต๊ะนี้?')) {
+            return;
+          }
 
           fetch('/api/admin/tables/deactivate', {
             credentials: 'include',
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ table_id: table.id }),
-          }).then(function (res) {
-            return res.json();
-          }).then(function (saveResult) {
+            body: JSON.stringify({ table_id: table.id })
+          }).then(res => res.json()).then(saveResult => {
             if (!saveResult.ok) {
               alert(saveResult.message || 'ปิดใช้งานโต๊ะไม่สำเร็จ');
               return;
@@ -128,6 +131,6 @@ var loadAdminTables = function () {
 
     root.appendChild(tableFragment);
   });
-};
+}
 
 loadAdminTables();

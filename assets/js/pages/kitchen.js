@@ -1,6 +1,8 @@
-var loadKitchen = function () {
+function loadKitchen() {
   var root = document.getElementById('kitchen-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   function escapeHtml(value) {
     return String(value ?? '')
@@ -13,7 +15,9 @@ var loadKitchen = function () {
 
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
@@ -21,7 +25,6 @@ var loadKitchen = function () {
   var refreshInterval;
 
   function loadKitchenData() {
-    // Show loading
     var loadingFragment = cloneTemplate('kitchen-loading-template');
     if (loadingFragment) {
       var currentMain = root.querySelector('#kitchen-main-content');
@@ -33,31 +36,25 @@ var loadKitchen = function () {
 
     fetch('/api/kitchen/queue', {
       credentials: 'include',
-      method: 'GET',
-    }).then(function (res) {
-      return res.json().then(function (result) {
-        return { response: res, result: result };
-      });
-    }).then(function (data) {
-      if (!data.response.ok) {
+      method: 'GET'
+    }).then(res => res.json()).then(data => {
+      if (!data.ok) {
         var errorFragment = cloneTemplate('kitchen-error-template');
         if (errorFragment) {
-          errorFragment.querySelector('.alert').textContent = data.result.message || 'โหลดคิวครัวไม่สำเร็จ';
+          errorFragment.querySelector('.alert').textContent = data.message || 'โหลดคิวครัวไม่สำเร็จ';
           root.textContent = '';
           root.appendChild(errorFragment);
         }
         return;
       }
 
-      var resultData = data.result.data || {};
+      var resultData = data.data || {};
       var items = resultData.items || [];
 
-      // Group by status
       var waitingItems = items.filter(function (i) { return i.kitchen_status === 'waiting'; });
       var cookingItems = items.filter(function (i) { return i.kitchen_status === 'cooking'; });
       var readyItems = items.filter(function (i) { return i.kitchen_status === 'ready'; });
 
-      // Show main template
       var existingMain = root.querySelector('#kitchen-main-content');
       if (!existingMain) {
         var mainFragment = cloneTemplate('kitchen-main-template');
@@ -72,21 +69,17 @@ var loadKitchen = function () {
         }
       }
 
-      // Update stats
       document.getElementById('stat-waiting').textContent = waitingItems.length;
       document.getElementById('stat-cooking').textContent = cookingItems.length;
       document.getElementById('stat-ready').textContent = readyItems.length;
       document.getElementById('stat-total').textContent = items.length;
 
-      // Update auto-refresh button
       var autoRefreshBtn = document.getElementById('auto-refresh-btn');
       autoRefreshBtn.className = autoRefresh ? 'btn btn-success' : 'btn btn-outline-secondary';
       autoRefreshBtn.innerHTML = (autoRefresh ? '&#128276;' : '&#128277;') + ' อัปเดตอัตโนมัติ';
 
-      // Update last updated time
       document.getElementById('last-updated').textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH');
 
-      // Build queue
       var queueContainer = document.getElementById('kitchen-queue');
       queueContainer.textContent = '';
 
@@ -96,23 +89,17 @@ var loadKitchen = function () {
           queueContainer.appendChild(emptyFragment);
         }
       } else {
-        // Waiting section
         if (waitingItems.length > 0) {
           queueContainer.appendChild(buildStatusSection('รอปรุง', 'warning', waitingItems, true));
         }
-
-        // Cooking section
         if (cookingItems.length > 0) {
           queueContainer.appendChild(buildStatusSection('กำลังปรุง', 'primary', cookingItems, true));
         }
-
-        // Ready section
         if (readyItems.length > 0) {
           queueContainer.appendChild(buildStatusSection('พร้อมเสิร์ฟ', 'info', readyItems, false));
         }
       }
 
-      // Bind events
       bindActionButtons();
 
       document.getElementById('refresh-btn').onclick = loadKitchenData;
@@ -137,7 +124,9 @@ var loadKitchen = function () {
 
   function buildStatusSection(title, color, items, showActions) {
     var sectionFragment = cloneTemplate('kitchen-section-template');
-    if (!sectionFragment) return document.createElement('div');
+    if (!sectionFragment) {
+      return document.createElement('div');
+    }
 
     var section = sectionFragment.querySelector('.kitchen-section');
     sectionFragment.querySelector('.section-name').textContent = title;
@@ -242,15 +231,11 @@ var loadKitchen = function () {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: status })
-    }).then(function (res) {
-      return res.json().then(function (result) {
-        return { response: res, result: result };
-      });
-    }).then(function (data) {
-      if (!data.response.ok) {
+    }).then(res => res.json()).then(data => {
+      if (!data.ok) {
         var alertDiv = document.createElement('div');
         alertDiv.className = 'alert alert-danger alert-dismissible fade show';
-        alertDiv.textContent = data.result.message || 'อัปเดตสถานะไม่สำเร็จ';
+        alertDiv.textContent = data.message || 'อัปเดตสถานะไม่สำเร็จ';
         var closeBtn = document.createElement('button');
         closeBtn.type = 'button';
         closeBtn.className = 'btn-close';
@@ -260,7 +245,6 @@ var loadKitchen = function () {
         return;
       }
 
-      // Show success notification
       var alert = document.createElement('div');
       alert.className = 'alert alert-success alert-dismissible fade show';
       alert.textContent = 'อัปเดตเป็น "' + actionLabels[status] + '" สำเร็จ';
@@ -273,7 +257,6 @@ var loadKitchen = function () {
 
       setTimeout(function () { alert.remove(); }, 3000);
 
-      // Refresh data
       loadKitchenData();
     });
   }
@@ -290,10 +273,8 @@ var loadKitchen = function () {
     }
   }
 
-  // Initial load
   loadKitchenData();
-
-  // Cleanup on page unload
   window.addEventListener('beforeunload', stopAutoRefresh);
-};
+}
+
 loadKitchen();

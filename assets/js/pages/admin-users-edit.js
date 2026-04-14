@@ -1,6 +1,8 @@
-var loadAdminUsersEdit = function () {
+function loadAdminUsersEdit() {
   var root = document.getElementById('admin-users-edit-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   var userId = root.getAttribute('data-user-id');
   if (!userId) {
@@ -8,10 +10,11 @@ var loadAdminUsersEdit = function () {
     return;
   }
 
-  // Helper to clone template from root
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
@@ -23,40 +26,29 @@ var loadAdminUsersEdit = function () {
     }
   }
 
-  // Show alert container
   var alertFragment = cloneTemplate('users-edit-alert-template');
   if (alertFragment) {
     root.appendChild(alertFragment);
   }
 
-  // Show form
   var formFragment = cloneTemplate('users-edit-form-template');
-  if (!formFragment) return;
+  if (!formFragment) {
+    return;
+  }
 
   var form = formFragment.querySelector('#admin-users-edit-form');
-  var roleSelect = form.querySelector('select[name="role"]');
-  var usernameInput = form.querySelector('.username-input');
-  var displayNameInput = form.querySelector('input[name="display_name"]');
-  var phoneInput = form.querySelector('input[name="phone"]');
-  var isActiveSelect = form.querySelector('select[name="is_active"]');
-  var userIdInput = form.querySelector('input[name="user_id"]');
 
-  // Load data
   fetch('/api/admin/users', {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (!data.response.ok) {
-      showError('โหลดข้อมูลไม่สำเร็จ');
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (!data.ok) {
+      showError(data.message || 'โหลดข้อมูลไม่สำเร็จ');
       return;
     }
 
-    var users = data.result.data?.users || [];
-    var roles = data.result.data?.roles || [];
+    var users = data.data?.users || [];
+    var roles = data.data?.roles || [];
     var user = users.find(function (u) { return String(u.id) === String(userId); });
 
     if (!user) {
@@ -64,23 +56,23 @@ var loadAdminUsersEdit = function () {
       return;
     }
 
-    // Populate roles
+    var roleSelect = form.querySelector('select[name="role"]');
     roles.forEach(function (role) {
       var option = document.createElement('option');
       option.value = role.name;
       option.textContent = role.display_name;
-      if (user.role === role.name) option.selected = true;
+      if (user.role === role.name) {
+        option.selected = true;
+      }
       roleSelect.appendChild(option);
     });
 
-    // Set values
-    userIdInput.value = user.id;
-    usernameInput.value = user.username || '';
-    displayNameInput.value = user.display_name || '';
-    phoneInput.value = user.phone || '';
-    isActiveSelect.value = user.is_active ? '1' : '0';
+    form.querySelector('input[name="user_id"]').value = user.id;
+    form.querySelector('.username-input').value = user.username || '';
+    form.querySelector('input[name="display_name"]').value = user.display_name || '';
+    form.querySelector('input[name="phone"]').value = user.phone || '';
+    form.querySelector('select[name="is_active"]').value = user.is_active ? '1' : '0';
 
-    // Bind submit
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var submitBtn = form.querySelector('button[type="submit"]');
@@ -88,7 +80,7 @@ var loadAdminUsersEdit = function () {
       submitBtn.textContent = 'กำลังบันทึก...';
 
       var formData = new FormData(form);
-      var data = {
+      var payload = {
         user_id: parseInt(formData.get('user_id') || 0, 10),
         role: String(formData.get('role') || '').trim(),
         display_name: String(formData.get('display_name') || '').trim(),
@@ -98,17 +90,15 @@ var loadAdminUsersEdit = function () {
 
       var password = String(formData.get('password') || '').trim();
       if (password) {
-        data.password = password;
+        payload.password = password;
       }
 
       fetch('/api/admin/users/save', {
         credentials: 'include',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }).then(function (res) {
-        return res.json();
-      }).then(function (saveResult) {
+        body: JSON.stringify(payload)
+      }).then(res => res.json()).then(saveResult => {
         if (!saveResult.ok) {
           var alertDiv = document.getElementById('admin-users-edit-alert');
           alertDiv.textContent = '';
@@ -133,6 +123,6 @@ var loadAdminUsersEdit = function () {
 
     root.appendChild(formFragment);
   });
-};
+}
 
 loadAdminUsersEdit();

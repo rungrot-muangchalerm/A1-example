@@ -1,8 +1,8 @@
-var loadCustomerHistory = function () {
+function loadCustomerHistory() {
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
     takeaway: 'กลับบ้าน',
-    delivery: 'เดลิเวอรี',
+    delivery: 'เดลิเวอรี'
   };
   var ORDER_STATUS_LABELS = {
     open: 'เปิดออเดอร์',
@@ -12,26 +12,31 @@ var loadCustomerHistory = function () {
     served: 'เสิร์ฟแล้ว',
     paid: 'ชำระเงินแล้ว',
     closed: 'ปิดบิลแล้ว',
-    cancelled: 'ยกเลิก',
+    cancelled: 'ยกเลิก'
   };
+
   var root = document.getElementById('customer-history-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   function formatMoney(value) {
     return new Intl.NumberFormat('th-TH', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     }).format(Number(value || 0));
   }
 
   function formatDateTime(value) {
-    if (!value) return '-';
+    if (!value) {
+      return '-';
+    }
     return new Date(value).toLocaleString('th-TH', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
-      minute: '2-digit',
+      minute: '2-digit'
     });
   }
 
@@ -44,11 +49,21 @@ var loadCustomerHistory = function () {
   }
 
   function getOrderBadgeClass(status) {
-    if (status === 'cancelled') return 'text-bg-danger';
-    if (status === 'closed') return 'text-bg-dark';
-    if (status === 'paid' || status === 'served') return 'text-bg-success';
-    if (status === 'ready') return 'text-bg-info';
-    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    if (status === 'cancelled') {
+      return 'text-bg-danger';
+    }
+    if (status === 'closed') {
+      return 'text-bg-dark';
+    }
+    if (status === 'paid' || status === 'served') {
+      return 'text-bg-success';
+    }
+    if (status === 'ready') {
+      return 'text-bg-info';
+    }
+    if (status === 'preparing' || status === 'submitted' || status === 'open') {
+      return 'text-bg-secondary';
+    }
     return 'text-bg-secondary';
   }
 
@@ -60,22 +75,18 @@ var loadCustomerHistory = function () {
 
   fetch('/api/customer/orders', {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (!data.response.ok) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (!data.ok) {
       root.textContent = '';
       var alertDiv = document.createElement('div');
       alertDiv.className = 'alert alert-danger';
-      alertDiv.textContent = data.result.message || 'โหลดประวัติออเดอร์ไม่สำเร็จ';
+      alertDiv.textContent = data.message || 'โหลดประวัติออเดอร์ไม่สำเร็จ';
       root.appendChild(alertDiv);
       return;
     }
 
-    var orders = data.result.data?.orders || [];
+    var orders = data.data?.orders || [];
 
     root.textContent = '';
     var section = document.createElement('section');
@@ -140,5 +151,6 @@ var loadCustomerHistory = function () {
     section.appendChild(cardBody);
     root.appendChild(section);
   });
-};
+}
+
 loadCustomerHistory();

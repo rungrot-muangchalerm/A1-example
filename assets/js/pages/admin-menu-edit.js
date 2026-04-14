@@ -1,6 +1,8 @@
-var loadAdminMenuEdit = function () {
+function loadAdminMenuEdit() {
   var root = document.getElementById('admin-menu-edit-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   var menuItemId = root.getAttribute('data-menu-item-id');
   if (!menuItemId) {
@@ -14,46 +16,39 @@ var loadAdminMenuEdit = function () {
 
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
   var alertFragment = cloneTemplate('menu-edit-alert-template');
-  if (alertFragment) root.appendChild(alertFragment);
+  if (alertFragment) {
+    root.appendChild(alertFragment);
+  }
 
   var formFragment = cloneTemplate('menu-edit-form-template');
-  if (!formFragment) return;
+  if (!formFragment) {
+    return;
+  }
 
   var form = formFragment.querySelector('#admin-menu-edit-form');
-  var categorySelect = form.querySelector('.menu-category-select');
-  var nameInput = form.querySelector('input[name="name"]');
-  var priceInput = form.querySelector('input[name="price"]');
-  var descInput = form.querySelector('textarea[name="description"]');
-  var isAvailSelect = form.querySelector('select[name="is_available"]');
-  var isActiveSelect = form.querySelector('select[name="is_active"]');
-  var idInput = form.querySelector('input[name="menu_item_id"]');
-  var currentImgDiv = form.querySelector('.current-image');
-  var currentImg = form.querySelector('.current-image img');
 
   fetch('/api/admin/menu', {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (!data.response.ok) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (!data.ok) {
       var errorFrag = cloneTemplate('menu-edit-error-template');
       if (errorFrag) {
-        errorFrag.querySelector('.alert').textContent = 'โหลดข้อมูลไม่สำเร็จ';
+        errorFrag.querySelector('.alert').textContent = data.message || 'โหลดข้อมูลไม่สำเร็จ';
         root.appendChild(errorFrag);
       }
       return;
     }
 
-    var menuItems = data.result.data?.menuItems || [];
-    var categories = data.result.data?.categories || [];
+    var menuItems = data.data?.menuItems || [];
+    var categories = data.data?.categories || [];
     var item = menuItems.find(function (i) { return String(i.id) === String(menuItemId); });
 
     if (!item) {
@@ -65,24 +60,26 @@ var loadAdminMenuEdit = function () {
       return;
     }
 
-    // Populate categories
+    var categorySelect = form.querySelector('.menu-category-select');
     categories.forEach(function (cat) {
       var option = document.createElement('option');
       option.value = cat.id;
       option.textContent = cat.name;
-      if (String(cat.id) === String(item.category_id)) option.selected = true;
+      if (String(cat.id) === String(item.category_id)) {
+        option.selected = true;
+      }
       categorySelect.appendChild(option);
     });
 
-    // Set values
-    idInput.value = item.id;
-    nameInput.value = item.name || '';
-    priceInput.value = item.price || '';
-    descInput.value = item.description || '';
-    isAvailSelect.value = item.is_available ? '1' : '0';
-    isActiveSelect.value = item.is_active ? '1' : '0';
+    form.querySelector('input[name="menu_item_id"]').value = item.id;
+    form.querySelector('input[name="name"]').value = item.name || '';
+    form.querySelector('input[name="price"]').value = item.price || '';
+    form.querySelector('textarea[name="description"]').value = item.description || '';
+    form.querySelector('select[name="is_available"]').value = item.is_available ? '1' : '0';
+    form.querySelector('select[name="is_active"]').value = item.is_active ? '1' : '0';
 
-    // Show current image
+    var currentImgDiv = form.querySelector('.current-image');
+    var currentImg = form.querySelector('.current-image img');
     if (item.image_path) {
       currentImg.src = item.image_path;
       currentImgDiv.style.display = 'block';
@@ -99,10 +96,8 @@ var loadAdminMenuEdit = function () {
       fetch('/api/admin/menu/save', {
         credentials: 'include',
         method: 'POST',
-        body: formData,
-      }).then(function (res) {
-        return res.json();
-      }).then(function (saveResult) {
+        body: formData
+      }).then(res => res.json()).then(saveResult => {
         if (!saveResult.ok) {
           var alertDiv = document.getElementById('admin-menu-edit-alert');
           alertDiv.textContent = '';
@@ -127,6 +122,6 @@ var loadAdminMenuEdit = function () {
 
     root.appendChild(formFragment);
   });
-};
+}
 
 loadAdminMenuEdit();

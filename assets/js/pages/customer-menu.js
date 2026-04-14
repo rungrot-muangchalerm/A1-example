@@ -1,9 +1,9 @@
-var loadCustomerMenu = function () {
+function loadCustomerMenu() {
   var ORDER_TYPES = ['dine_in', 'takeaway', 'delivery'];
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
     takeaway: 'กลับบ้าน',
-    delivery: 'เดลิเวอรี',
+    delivery: 'เดลิเวอรี'
   };
   var ORDER_STATUS_LABELS = {
     open: 'เปิดออเดอร์',
@@ -13,26 +13,31 @@ var loadCustomerMenu = function () {
     served: 'เสิร์ฟแล้ว',
     paid: 'ชำระเงินแล้ว',
     closed: 'ปิดบิลแล้ว',
-    cancelled: 'ยกเลิก',
+    cancelled: 'ยกเลิก'
   };
+
   var root = document.getElementById('customer-menu-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   function formatMoney(value) {
     return new Intl.NumberFormat('th-TH', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     }).format(Number(value || 0));
   }
 
   function formatDateTime(value) {
-    if (!value) return '-';
+    if (!value) {
+      return '-';
+    }
     return new Date(value).toLocaleString('th-TH', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
-      minute: '2-digit',
+      minute: '2-digit'
     });
   }
 
@@ -45,11 +50,21 @@ var loadCustomerMenu = function () {
   }
 
   function getOrderBadgeClass(status) {
-    if (status === 'cancelled') return 'text-bg-danger';
-    if (status === 'closed') return 'text-bg-dark';
-    if (status === 'paid' || status === 'served') return 'text-bg-success';
-    if (status === 'ready') return 'text-bg-info';
-    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    if (status === 'cancelled') {
+      return 'text-bg-danger';
+    }
+    if (status === 'closed') {
+      return 'text-bg-dark';
+    }
+    if (status === 'paid' || status === 'served') {
+      return 'text-bg-success';
+    }
+    if (status === 'ready') {
+      return 'text-bg-info';
+    }
+    if (status === 'preparing' || status === 'submitted' || status === 'open') {
+      return 'text-bg-secondary';
+    }
     return 'text-bg-secondary';
   }
 
@@ -58,7 +73,9 @@ var loadCustomerMenu = function () {
     Object.entries(query || {}).forEach(function (entry) {
       var key = entry[0];
       var value = entry[1];
-      if (value === undefined || value === null || value === '') return;
+      if (value === undefined || value === null || value === '') {
+        return;
+      }
       params.set(key, value);
     });
     return params.toString();
@@ -66,15 +83,16 @@ var loadCustomerMenu = function () {
 
   function cloneTemplate(templateId) {
     var template = root.querySelector('#' + templateId);
-    if (!template) return null;
+    if (!template) {
+      return null;
+    }
     return template.content.cloneNode(true);
   }
 
   var queryString = buildQuery({
-    table_code: new URLSearchParams(window.location.search).get('table_code') || '',
+    table_code: new URLSearchParams(window.location.search).get('table_code') || ''
   });
 
-  // Show loading
   var loadingFragment = cloneTemplate('menu-loading-template');
   if (loadingFragment) {
     root.textContent = '';
@@ -83,33 +101,29 @@ var loadCustomerMenu = function () {
 
   fetch('/api/menu' + (queryString ? '?' + queryString : ''), {
     credentials: 'include',
-    method: 'GET',
-  }).then(function (res) {
-    return res.json().then(function (result) {
-      return { response: res, result: result };
-    });
-  }).then(function (data) {
-    if (!data.response.ok) {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    if (!data.ok) {
       var errorFragment = cloneTemplate('menu-error-template');
       if (errorFragment) {
-        errorFragment.querySelector('.alert').textContent = data.result.message || 'โหลดเมนูไม่สำเร็จ กรุณาลองใหม่';
+        errorFragment.querySelector('.alert').textContent = data.message || 'โหลดเมนูไม่สำเร็จ กรุณาลองใหม่';
         root.textContent = '';
         root.appendChild(errorFragment);
       }
       return;
     }
 
-    var resultData = data.result.data || {};
+    var resultData = data.data || {};
     var currentUser = window.CURRENT_USER || {};
 
-    // Show main template
     var mainFragment = cloneTemplate('menu-main-template');
-    if (!mainFragment) return;
+    if (!mainFragment) {
+      return;
+    }
 
     root.textContent = '';
     root.appendChild(mainFragment);
 
-    // Populate order type select
     var orderTypeSelect = document.getElementById('customer-menu-order-type');
     ORDER_TYPES.forEach(function (type) {
       var option = document.createElement('option');
@@ -118,24 +132,23 @@ var loadCustomerMenu = function () {
       orderTypeSelect.appendChild(option);
     });
 
-    // Populate table select
     var tableSelect = document.getElementById('customer-menu-table');
     (resultData.tables || []).forEach(function (table) {
       var option = document.createElement('option');
       option.value = table.id;
       option.textContent = 'โต๊ะ ' + table.table_number + (table.is_occupied ? ' (ไม่ว่าง)' : '');
-      if (table.is_occupied) option.disabled = true;
+      if (table.is_occupied) {
+        option.disabled = true;
+      }
       if (resultData.preselectedTable && String(resultData.preselectedTable.id) === String(table.id)) {
         option.selected = true;
       }
       tableSelect.appendChild(option);
     });
 
-    // Set contact info
     document.getElementById('customer-menu-contact-name').value = currentUser.display_name || '';
     document.getElementById('customer-menu-contact-phone').value = currentUser.phone || '';
 
-    // Populate category filters
     var filterContainer = document.getElementById('category-filters');
     (resultData.groupedMenu || []).forEach(function (group) {
       var btnFragment = cloneTemplate('category-filter-btn-template');
@@ -147,7 +160,6 @@ var loadCustomerMenu = function () {
       }
     });
 
-    // Populate menu items
     var menuContainer = document.getElementById('menu-container');
     (resultData.groupedMenu || []).forEach(function (group) {
       var catFragment = cloneTemplate('menu-category-template');
@@ -167,8 +179,9 @@ var loadCustomerMenu = function () {
             itemFragment.querySelector('.item-description').textContent = item.description || 'ไม่มีคำอธิบาย';
             itemFragment.querySelector('.item-price').textContent = formatMoney(item.price);
 
-            var addBtn = itemFragment.querySelector('.add-to-cart-btn');
-            addBtn.onclick = function () { addToCart(item.id, item.name, item.price); };
+            itemFragment.querySelector('.add-to-cart-btn').onclick = function () {
+              addToCart(item.id, item.name, item.price);
+            };
 
             itemsContainer.appendChild(itemFragment);
           }
@@ -178,7 +191,6 @@ var loadCustomerMenu = function () {
       }
     });
 
-    // Populate orders
     var ordersContainer = document.getElementById('customer-orders-container');
     if (resultData.orders && resultData.orders.length) {
       ordersContainer.textContent = '';
@@ -210,7 +222,6 @@ var loadCustomerMenu = function () {
       ordersContainer.appendChild(ordersRow);
     }
 
-    // Cart functionality
     var cartItems = [];
 
     window.addToCart = function (itemId, itemName, itemPrice) {
@@ -222,7 +233,6 @@ var loadCustomerMenu = function () {
       }
       updateCartUI();
 
-      // Show mini notification
       var btn = document.querySelector('[data-item-id="' + itemId + '"] .add-to-cart-btn');
       if (btn) {
         var originalText = btn.textContent;
@@ -251,23 +261,19 @@ var loadCustomerMenu = function () {
     };
 
     function updateCartUI() {
-      var cartContainer = document.getElementById('cart-items');
-      var cartCount = document.getElementById('cart-count');
-      var cartSummary = document.getElementById('cart-summary');
-      var cartTotal = document.getElementById('cart-total');
-
       var totalItems = cartItems.reduce(function (sum, item) { return sum + item.quantity; }, 0);
       var totalPrice = cartItems.reduce(function (sum, item) { return sum + (item.price * item.quantity); }, 0);
 
-      cartCount.textContent = totalItems;
+      document.getElementById('cart-count').textContent = totalItems;
 
+      var cartContainer = document.getElementById('cart-items');
       if (cartItems.length === 0) {
         cartContainer.textContent = '';
         var emptyDiv = document.createElement('div');
         emptyDiv.className = 'text-center py-4 text-muted';
         emptyDiv.innerHTML = '<div class="display-6 mb-2">&#128722;</div><p class="mb-0 small">ยังไม่มีรายการ<br>เลือกเมนูเพื่อเพิ่มลงตะกร้า</p>';
         cartContainer.appendChild(emptyDiv);
-        cartSummary.style.display = 'none';
+        document.getElementById('cart-summary').style.display = 'none';
       } else {
         cartContainer.textContent = '';
         cartItems.forEach(function (item, index) {
@@ -284,12 +290,11 @@ var loadCustomerMenu = function () {
             cartContainer.appendChild(itemFragment);
           }
         });
-        cartSummary.style.display = 'block';
-        cartTotal.textContent = formatMoney(totalPrice);
+        document.getElementById('cart-summary').style.display = 'block';
+        document.getElementById('cart-total').textContent = formatMoney(totalPrice);
       }
     }
 
-    // Form handlers
     var form = document.getElementById('customer-create-order-form');
     var tableSelectEl = document.getElementById('customer-menu-table');
     var orderTypeSelectEl = form.querySelector('[name="order_type"]');
@@ -303,7 +308,6 @@ var loadCustomerMenu = function () {
     });
     orderTypeSelectEl.dispatchEvent(new Event('change'));
 
-    // Submit order
     document.getElementById('submit-order-btn').addEventListener('click', function () {
       if (cartItems.length === 0) {
         var alertDiv = document.createElement('div');
@@ -337,10 +341,8 @@ var loadCustomerMenu = function () {
         credentials: 'include',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).then(function (res) {
-        return res.json();
-      }).then(function (saveResult) {
+        body: JSON.stringify(payload)
+      }).then(res => res.json()).then(saveResult => {
         if (!saveResult.ok) {
           var alertDiv = document.createElement('div');
           alertDiv.className = 'alert alert-danger alert-dismissible fade show';
@@ -360,7 +362,6 @@ var loadCustomerMenu = function () {
       });
     });
 
-    // Category filter
     var filterButtons = document.querySelectorAll('#category-filters button');
     filterButtons.forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -386,7 +387,6 @@ var loadCustomerMenu = function () {
       });
     });
 
-    // Search functionality
     document.getElementById('menu-search').addEventListener('input', function () {
       var searchTerm = this.value.toLowerCase();
       var menuContainerEl = document.getElementById('menu-container');
@@ -405,5 +405,6 @@ var loadCustomerMenu = function () {
       });
     });
   });
-};
+}
+
 loadCustomerMenu();

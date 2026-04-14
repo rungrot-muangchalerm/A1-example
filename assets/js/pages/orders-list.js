@@ -1,4 +1,4 @@
-var loadOrdersList = function () {
+function loadOrdersList() {
   var ORDER_STATUSES = ['open', 'submitted', 'preparing', 'ready', 'served', 'paid', 'closed', 'cancelled'];
   var ORDER_STATUS_LABELS = {
     open: 'เปิดออเดอร์',
@@ -8,16 +8,19 @@ var loadOrdersList = function () {
     served: 'เสิร์ฟแล้ว',
     paid: 'ชำระเงินแล้ว',
     closed: 'ปิดบิลแล้ว',
-    cancelled: 'ยกเลิก',
+    cancelled: 'ยกเลิก'
   };
   var ORDER_TYPES = ['dine_in', 'takeaway', 'delivery'];
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
     takeaway: 'กลับบ้าน',
-    delivery: 'เดลิเวอรี',
+    delivery: 'เดลิเวอรี'
   };
+
   var root = document.getElementById('orders-list-root');
-  if (!root) return;
+  if (!root) {
+    return;
+  }
 
   var urlParams = new URLSearchParams(window.location.search);
   var currentPage = parseInt(urlParams.get('page')) || 1;
@@ -28,18 +31,20 @@ var loadOrdersList = function () {
   function formatMoney(value) {
     return new Intl.NumberFormat('th-TH', {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     }).format(Number(value || 0));
   }
 
   function formatDateTime(value) {
-    if (!value) return '-';
+    if (!value) {
+      return '-';
+    }
     return new Date(value).toLocaleString('th-TH', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
-      minute: '2-digit',
+      minute: '2-digit'
     });
   }
 
@@ -52,11 +57,21 @@ var loadOrdersList = function () {
   }
 
   function getOrderBadgeClass(status) {
-    if (status === 'cancelled') return 'text-bg-danger';
-    if (status === 'closed') return 'text-bg-dark';
-    if (status === 'paid' || status === 'served') return 'text-bg-success';
-    if (status === 'ready') return 'text-bg-info';
-    if (status === 'preparing' || status === 'submitted' || status === 'open') return 'text-bg-secondary';
+    if (status === 'cancelled') {
+      return 'text-bg-danger';
+    }
+    if (status === 'closed') {
+      return 'text-bg-dark';
+    }
+    if (status === 'paid' || status === 'served') {
+      return 'text-bg-success';
+    }
+    if (status === 'ready') {
+      return 'text-bg-info';
+    }
+    if (status === 'preparing' || status === 'submitted' || status === 'open') {
+      return 'text-bg-secondary';
+    }
     return 'text-bg-secondary';
   }
 
@@ -65,7 +80,9 @@ var loadOrdersList = function () {
     Object.entries(query || {}).forEach(function (entry) {
       var key = entry[0];
       var value = entry[1];
-      if (value === undefined || value === null || value === '') return;
+      if (value === undefined || value === null || value === '') {
+        return;
+      }
       params.set(key, value);
     });
     return params.toString();
@@ -93,37 +110,30 @@ var loadOrdersList = function () {
       page: currentPage,
       status: currentStatus,
       type: currentType,
-      search: currentSearch,
+      search: currentSearch
     });
 
     fetch('/api/orders?' + query, {
       credentials: 'include',
-      method: 'GET',
-    }).then(function (res) {
-      return res.json().then(function (result) {
-        return { response: res, result: result };
-      });
-    }).then(function (data) {
-      if (!data.response.ok) {
+      method: 'GET'
+    }).then(res => res.json()).then(data => {
+      if (!data.ok) {
         root.textContent = '';
-        root.appendChild(createErrorHtml(data.result.message || 'โหลดรายการออเดอร์ไม่สำเร็จ'));
+        root.appendChild(createErrorHtml(data.message || 'โหลดรายการออเดอร์ไม่สำเร็จ'));
         return;
       }
 
-      var resultData = data.result.data || {};
+      var resultData = data.data || {};
       var orders = resultData.orders || [];
       var pagination = resultData.pagination || {};
 
-      // Build content
       root.textContent = '';
 
-      // Filters Card
       var filtersCard = document.createElement('div');
       filtersCard.className = 'card shadow-sm mb-4';
       filtersCard.innerHTML = '<div class="card-body"><form id="orders-filter-form" class="row g-3"><div class="col-md-4"><label class="form-label">ค้นหา</label><input type="text" class="form-control" name="search" placeholder="เลขออเดอร์, ชื่อลูกค้า..."></div><div class="col-md-3"><label class="form-label">สถานะ</label><select class="form-select" name="status"><option value="">ทั้งหมด</option></select></div><div class="col-md-3"><label class="form-label">ประเภท</label><select class="form-select" name="type"><option value="">ทั้งหมด</option></select></div><div class="col-md-2 d-flex align-items-end"><button type="submit" class="btn btn-primary w-100">กรอง</button></div></form></div>';
       root.appendChild(filtersCard);
 
-      // Set filter values
       var searchInput = filtersCard.querySelector('input[name="search"]');
       searchInput.value = currentSearch;
 
@@ -132,7 +142,9 @@ var loadOrdersList = function () {
         var option = document.createElement('option');
         option.value = status;
         option.textContent = getOrderStatusLabel(status);
-        if (currentStatus === status) option.selected = true;
+        if (currentStatus === status) {
+          option.selected = true;
+        }
         statusSelect.appendChild(option);
       });
 
@@ -141,11 +153,12 @@ var loadOrdersList = function () {
         var option = document.createElement('option');
         option.value = type;
         option.textContent = getOrderTypeLabel(type);
-        if (currentType === type) option.selected = true;
+        if (currentType === type) {
+          option.selected = true;
+        }
         typeSelect.appendChild(option);
       });
 
-      // Orders Grid
       if (orders.length > 0) {
         var ordersRow = document.createElement('div');
         ordersRow.className = 'row g-3';
@@ -176,7 +189,9 @@ var loadOrdersList = function () {
 
           var badgesDiv = orderCol.querySelector('.order-badges');
           badgesDiv.appendChild(typeBadge);
-          if (tableBadge) badgesDiv.appendChild(tableBadge);
+          if (tableBadge) {
+            badgesDiv.appendChild(tableBadge);
+          }
 
           orderCol.querySelector('.text-primary.fw-bold.fs-5').textContent = formatMoney(order.net_total);
           orderCol.querySelector('small.text-muted').textContent = formatDateTime(order.opened_at);
@@ -192,7 +207,6 @@ var loadOrdersList = function () {
         root.appendChild(emptyCard);
       }
 
-      // Pagination
       if (pagination.totalPages > 1) {
         var nav = document.createElement('nav');
         nav.className = 'mt-4';
@@ -237,15 +251,20 @@ var loadOrdersList = function () {
         root.appendChild(nav);
       }
 
-      // Bind filter form
       document.getElementById('orders-filter-form').addEventListener('submit', function (e) {
         e.preventDefault();
         var formData = new FormData(this);
         var params = new URLSearchParams();
 
-        if (formData.get('search')) params.set('search', formData.get('search'));
-        if (formData.get('status')) params.set('status', formData.get('status'));
-        if (formData.get('type')) params.set('type', formData.get('type'));
+        if (formData.get('search')) {
+          params.set('search', formData.get('search'));
+        }
+        if (formData.get('status')) {
+          params.set('status', formData.get('status'));
+        }
+        if (formData.get('type')) {
+          params.set('type', formData.get('type'));
+        }
 
         window.location.href = '/orders?' + params.toString();
       });
@@ -253,5 +272,6 @@ var loadOrdersList = function () {
   }
 
   loadOrders();
-};
+}
+
 loadOrdersList();
