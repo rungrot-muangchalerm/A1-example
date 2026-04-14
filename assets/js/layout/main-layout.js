@@ -91,3 +91,14 @@ fetch('/api/auth/me', {
     document.getElementById('logout').classList.remove('d-none');
   }
 })
+
+
+function logout() {
+  fetch('/api/auth/logout', {
+    method: 'POST',
+    credentials: 'include'
+  }).then(res => res.json()).then(data => {
+    console.log(data);
+    location.reload();
+  });
+}
