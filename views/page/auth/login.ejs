@@ -10,17 +10,17 @@
       <div class="card-body p-4">
         <h2 class="h5 fw-bold mb-3 text-center">เข้าสู่ระบบ</h2>
 
-        <form id="login-form" class="row g-3">
+        <form id="login-form" class="row g-3" onsubmit="return false;">
           <div class="col-12">
             <label class="form-label">ชื่อผู้ใช้</label>
-            <input type="text" class="form-control form-control-lg" name="username" placeholder="ชื่อผู้ใช้" required autofocus>
+            <input type="text" class="form-control form-control-lg" id="username" placeholder="ชื่อผู้ใช้" autocomplete="username" required autofocus>
           </div>
           <div class="col-12">
             <label class="form-label">รหัสผ่าน</label>
-            <input type="password" class="form-control form-control-lg" name="password" placeholder="รหัสผ่าน" required>
+            <input type="password" class="form-control form-control-lg" id="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
           </div>
           <div class="col-12">
-            <button type="submit" class="btn btn-primary btn-lg w-100" id="login-btn">
+            <button type="button" onclick="login()" class="btn btn-primary btn-lg w-100" id="login-btn">
               เข้าสู่ระบบ
             </button>
           </div>
@@ -41,60 +41,4 @@
   </div>
 </div>
 
-<script>
-  // หา form และ button จาก id
-  var loginForm = document.getElementById('login-form');
-  var loginBtn = document.getElementById('login-btn');
-
-  // เมื่อกด submit form
-  loginForm.addEventListener('submit', function(event) {
-    // ไม่ให้ form submit แบบปกติ
-    event.preventDefault();
-
-    // ปิดปุ่มไม่ให้กดซ้ำ
-    loginBtn.disabled = true;
-    loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> กำลังเข้าสู่ระบบ...';
-
-    // ดึงค่าจาก form
-    var username = loginForm.username.value;
-    var password = loginForm.password.value;
-
-    // ส่งข้อมูลไป backend
-    fetch('/api/auth/login', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          username: username,
-          password: password
-        })
-      })
-      .then(function(response) {
-        return response.json().then(function(result) {
-          return {
-            response: response,
-            result: result
-          };
-        });
-      })
-      .then(function(data) {
-        if (data.response.ok && data.result.data && data.result.data.redirect_to) {
-          // ถ้าสำเร็จ ให้ redirect ไปหน้าที่ backend บอกมา
-          window.location.href = data.result.data.redirect_to;
-        } else {
-          // ถ้าไม่สำเร็จ แสดง error
-          alert(data.result.message || 'เข้าสู่ระบบไม่สำเร็จ');
-          loginBtn.disabled = false;
-          loginBtn.innerHTML = 'เข้าสู่ระบบ';
-        }
-      })
-      .catch(function(error) {
-        console.error(error);
-        alert('เกิดข้อผิดพลาด กรุณาลองใหม่');
-        loginBtn.disabled = false;
-        loginBtn.innerHTML = 'เข้าสู่ระบบ';
-      });
-  });
-</script>
+<script src="/assets/js/pages/login.js"></script>
