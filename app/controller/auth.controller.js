@@ -11,7 +11,6 @@ module.exports = {
 
       if (result.ok) {
         jwtMiddleware.setTokenCookie(res, result.data);
-        const redirectPath = authService.getRedirectPath(result.data);
 
         res.status(200).json({
           message: 'เข้าสู่ระบบสำเร็จ',
@@ -21,8 +20,7 @@ module.exports = {
               username: result.data.username,
               display_name: result.data.display_name,
               role: result.data.role,
-            },
-            redirect_to: redirectPath
+            }
           }
         });
         return;
@@ -48,7 +46,6 @@ module.exports = {
 
       if (result.ok) {
         jwtMiddleware.setTokenCookie(res, result.data);
-        const redirectPath = authService.getRedirectPath(result.data);
 
         res.status(201).json({
           message: 'สมัครสมาชิกสำเร็จ',
@@ -58,8 +55,7 @@ module.exports = {
               username: result.data.username,
               display_name: result.data.display_name,
               role: result.data.role,
-            },
-            redirect_to: redirectPath
+            }
           }
         });
         return;
@@ -89,12 +85,7 @@ module.exports = {
         res.status(401).json({ message: 'ไม่ได้เข้าสู่ระบบ' });
         return;
       }
-      res.status(200).json({
-        data: {
-          user: req.user,
-          redirect_to: authService.getRedirectPath(req.user)
-        }
-      });
+      res.status(200).json(req.user);
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'เกิดข้อผิดพลาด' });

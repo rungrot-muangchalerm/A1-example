@@ -1,11 +1,24 @@
 var loadOrdersNew = function () {
-  var appConfig = window.APP_CONFIG || {};
+  var ORDER_TYPES = ['dine_in', 'takeaway', 'delivery'];
+  var ORDER_TYPE_LABELS = {
+    dine_in: 'ทานที่ร้าน',
+    takeaway: 'กลับบ้าน',
+    delivery: 'เดลิเวอรี',
+  };
+  var DISCOUNT_TYPES = ['fixed', 'percent'];
+  var DISCOUNT_TYPE_LABELS = {
+    fixed: 'จำนวนเงิน',
+    percent: 'เปอร์เซ็นต์',
+  };
   var root = document.getElementById('orders-new-root');
   if (!root) return;
 
-  function getLabel(collectionName, value) {
-    var labels = appConfig[collectionName] || {};
-    return labels[value] || value || '-';
+  function getOrderTypeLabel(value) {
+    return ORDER_TYPE_LABELS[value] || value || '-';
+  }
+
+  function getDiscountTypeLabel(value) {
+    return DISCOUNT_TYPE_LABELS[value] || value || '-';
   }
 
   function createLoadingHtml() {
@@ -72,10 +85,10 @@ var loadOrdersNew = function () {
     orderTypeCol.className = 'col-md-6';
     orderTypeCol.innerHTML = '<label class="form-label">ประเภทออเดอร์ <span class="text-danger">*</span></label><select class="form-select form-select-lg" name="order_type" required></select>';
     var orderTypeSelect = orderTypeCol.querySelector('select');
-    (appConfig.orderTypes || []).forEach(function (type) {
+    ORDER_TYPES.forEach(function (type) {
       var option = document.createElement('option');
       option.value = type;
-      option.textContent = getLabel('orderTypeLabels', type);
+      option.textContent = getOrderTypeLabel(type);
       orderTypeSelect.appendChild(option);
     });
     row.appendChild(orderTypeCol);
@@ -123,10 +136,10 @@ var loadOrdersNew = function () {
     discountTypeCol.className = 'col-md-6';
     discountTypeCol.innerHTML = '<label class="form-label">ประเภทส่วนลด</label><select class="form-select" name="discount_type"></select>';
     var discountTypeSelect = discountTypeCol.querySelector('select');
-    (appConfig.discountTypes || []).forEach(function (type) {
+    DISCOUNT_TYPES.forEach(function (type) {
       var option = document.createElement('option');
       option.value = type;
-      option.textContent = getLabel('discountTypeLabels', type);
+      option.textContent = getDiscountTypeLabel(type);
       discountTypeSelect.appendChild(option);
     });
     row.appendChild(discountTypeCol);

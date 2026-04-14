@@ -1,5 +1,41 @@
 var loadOrdersDetail = function () {
-  var appConfig = window.APP_CONFIG || {};
+  var ORDER_TYPE_LABELS = {
+    dine_in: 'ทานที่ร้าน',
+    takeaway: 'กลับบ้าน',
+    delivery: 'เดลิเวอรี',
+  };
+  var ORDER_STATUS_LABELS = {
+    open: 'เปิดออเดอร์',
+    submitted: 'ส่งครัวแล้ว',
+    preparing: 'กำลังปรุง',
+    ready: 'พร้อมเสิร์ฟ',
+    served: 'เสิร์ฟแล้ว',
+    paid: 'ชำระเงินแล้ว',
+    closed: 'ปิดบิลแล้ว',
+    cancelled: 'ยกเลิก',
+  };
+  var PAYMENT_STATUS_LABELS = {
+    unpaid: 'ยังไม่ชำระ',
+    paid: 'ชำระแล้ว',
+  };
+  var KITCHEN_STATUS_LABELS = {
+    waiting: 'รอปรุง',
+    cooking: 'กำลังปรุง',
+    ready: 'พร้อมเสิร์ฟ',
+    served: 'เสิร์ฟแล้ว',
+    cancelled: 'ยกเลิก',
+  };
+  var DISCOUNT_TYPES = ['fixed', 'percent'];
+  var DISCOUNT_TYPE_LABELS = {
+    fixed: 'จำนวนเงิน',
+    percent: 'เปอร์เซ็นต์',
+  };
+  var PAYMENT_METHODS = ['cash', 'transfer', 'card'];
+  var PAYMENT_METHOD_LABELS = {
+    cash: 'เงินสด',
+    transfer: 'โอนเงิน',
+    card: 'บัตร',
+  };
   var root = document.getElementById('orders-detail-root');
   if (!root) return;
 
@@ -21,9 +57,28 @@ var loadOrdersDetail = function () {
     });
   }
 
-  function getLabel(collectionName, value) {
-    var labels = appConfig[collectionName] || {};
-    return labels[value] || value || '-';
+  function getOrderTypeLabel(value) {
+    return ORDER_TYPE_LABELS[value] || value || '-';
+  }
+
+  function getOrderStatusLabel(value) {
+    return ORDER_STATUS_LABELS[value] || value || '-';
+  }
+
+  function getPaymentStatusLabel(value) {
+    return PAYMENT_STATUS_LABELS[value] || value || '-';
+  }
+
+  function getKitchenStatusLabel(value) {
+    return KITCHEN_STATUS_LABELS[value] || value || '-';
+  }
+
+  function getDiscountTypeLabel(value) {
+    return DISCOUNT_TYPE_LABELS[value] || value || '-';
+  }
+
+  function getPaymentMethodLabel(value) {
+    return PAYMENT_METHOD_LABELS[value] || value || '-';
   }
 
   function getOrderBadgeClass(status) {
@@ -121,17 +176,17 @@ var loadOrdersDetail = function () {
     headerCard.className = 'card shadow-sm mb-4 border-start border-4 border-primary';
     headerCard.innerHTML = '<div class="card-body"><div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3"><div><h1 class="h3 fw-bold mb-1"></h1><p class="text-muted mb-0"><span class="me-2"></span> | <span class="ms-2"></span></p></div><div class="text-end"><div class="order-status"></div><div class="mt-1 payment-status"></div></div></div><div class="row g-3 mt-2"><div class="col-md-4"><span class="text-muted">โต๊ะ:</span> <strong class="table-display"></strong></div><div class="col-md-4"><span class="text-muted">ผู้ติดต่อ:</span> <strong class="contact-display"></strong></div><div class="col-md-4"><span class="text-muted">เบอร์โทร:</span> <strong class="phone-display"></strong></div></div></div>';
     headerCard.querySelector('h1').textContent = order.order_number || '-';
-    headerCard.querySelector('.me-2').textContent = getLabel('orderTypeLabels', order.order_type);
+    headerCard.querySelector('.me-2').textContent = getOrderTypeLabel(order.order_type);
     headerCard.querySelector('.ms-2').textContent = formatDateTime(order.opened_at);
 
     var orderStatusBadge = document.createElement('span');
     orderStatusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
-    orderStatusBadge.textContent = getLabel('orderStatusLabels', order.status);
+    orderStatusBadge.textContent = getOrderStatusLabel(order.status);
     headerCard.querySelector('.order-status').appendChild(orderStatusBadge);
 
     var paymentStatusBadge = document.createElement('span');
     paymentStatusBadge.className = 'badge ' + getPaymentBadgeClass(order.payment_status);
-    paymentStatusBadge.textContent = getLabel('paymentStatusLabels', order.payment_status);
+    paymentStatusBadge.textContent = getPaymentStatusLabel(order.payment_status);
     headerCard.querySelector('.payment-status').appendChild(paymentStatusBadge);
 
     headerCard.querySelector('.table-display').textContent = order.table_number || '-';
@@ -184,7 +239,7 @@ var loadOrdersDetail = function () {
         var statusCell = document.createElement('td');
         var statusBadge = document.createElement('span');
         statusBadge.className = 'badge ' + getKitchenBadgeClass(item.kitchen_status);
-        statusBadge.textContent = getLabel('kitchenStatusLabels', item.kitchen_status);
+        statusBadge.textContent = getKitchenStatusLabel(item.kitchen_status);
         statusCell.appendChild(statusBadge);
         tr.appendChild(statusCell);
 
@@ -270,10 +325,10 @@ var loadOrdersDetail = function () {
       discountForm.innerHTML = '<div class="col-6"><select class="form-select" name="discount_type"></select></div><div class="col-6"><input class="form-control" type="number" step="0.01" min="0" name="discount_value"></div><div class="col-12 d-grid"><button class="btn btn-outline-primary" type="submit">อัปเดตส่วนลด</button></div>';
 
       var discountTypeSelect = discountForm.querySelector('select');
-      (appConfig.discountTypes || []).forEach(function (type) {
+      DISCOUNT_TYPES.forEach(function (type) {
         var option = document.createElement('option');
         option.value = type;
-        option.textContent = getLabel('discountTypeLabels', type);
+        option.textContent = getDiscountTypeLabel(type);
         if (order.discount_type === type) option.selected = true;
         discountTypeSelect.appendChild(option);
       });
@@ -305,10 +360,10 @@ var loadOrdersDetail = function () {
       paymentCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">รับชำระเงิน</h2><form id="orders-payment-form" class="row g-3"><div class="col-12"><select class="form-select" name="payment_method" required></select></div><div class="col-12"><input class="form-control" type="number" step="0.01" min="0" name="amount_received" required></div><div class="col-12 d-grid"><button class="btn btn-success" type="submit">บันทึกการชำระเงิน</button></div></form></div>';
 
       var paymentSelect = paymentCard.querySelector('select');
-      (appConfig.paymentMethods || []).forEach(function (method) {
+      PAYMENT_METHODS.forEach(function (method) {
         var option = document.createElement('option');
         option.value = method;
-        option.textContent = getLabel('paymentMethodLabels', method);
+        option.textContent = getPaymentMethodLabel(method);
         paymentSelect.appendChild(option);
       });
       paymentCard.querySelector('input[name="amount_received"]').value = order.net_total;
@@ -320,7 +375,7 @@ var loadOrdersDetail = function () {
       var paymentInfoCard = document.createElement('div');
       paymentInfoCard.className = 'card shadow-sm mb-4';
       paymentInfoCard.innerHTML = '<div class="card-body"><h2 class="h5 fw-bold mb-3">ข้อมูลการชำระเงิน</h2><div class="d-flex justify-content-between mb-2"><span>วิธีชำระ</span><strong class="payment-method"></strong></div><div class="d-flex justify-content-between mb-2"><span>จำนวนรับ</span><strong class="payment-amount"></strong></div><div class="d-flex justify-content-between mb-2"><span>เงินทอน</span><strong class="payment-change"></strong></div><div class="text-muted small payment-time"></div></div>';
-      paymentInfoCard.querySelector('.payment-method').textContent = getLabel('paymentMethodLabels', payment.payment_method);
+      paymentInfoCard.querySelector('.payment-method').textContent = getPaymentMethodLabel(payment.payment_method);
       paymentInfoCard.querySelector('.payment-amount').textContent = formatMoney(payment.amount_received);
       paymentInfoCard.querySelector('.payment-change').textContent = formatMoney(payment.change_amount);
       paymentInfoCard.querySelector('.payment-time').textContent = 'รับชำระเมื่อ ' + formatDateTime(payment.paid_at);

@@ -1,5 +1,19 @@
 var loadDashboard = function () {
-  var appConfig = window.APP_CONFIG || {};
+  var ORDER_TYPE_LABELS = {
+    dine_in: 'ทานที่ร้าน',
+    takeaway: 'กลับบ้าน',
+    delivery: 'เดลิเวอรี',
+  };
+  var ORDER_STATUS_LABELS = {
+    open: 'เปิดออเดอร์',
+    submitted: 'ส่งครัวแล้ว',
+    preparing: 'กำลังปรุง',
+    ready: 'พร้อมเสิร์ฟ',
+    served: 'เสิร์ฟแล้ว',
+    paid: 'ชำระเงินแล้ว',
+    closed: 'ปิดบิลแล้ว',
+    cancelled: 'ยกเลิก',
+  };
   var root = document.getElementById('dashboard-root');
   if (!root) return;
 
@@ -30,9 +44,12 @@ var loadDashboard = function () {
     });
   }
 
-  function getLabel(collectionName, value) {
-    var labels = appConfig[collectionName] || {};
-    return labels[value] || value || '-';
+  function getOrderTypeLabel(value) {
+    return ORDER_TYPE_LABELS[value] || value || '-';
+  }
+
+  function getOrderStatusLabel(value) {
+    return ORDER_STATUS_LABELS[value] || value || '-';
   }
 
   function getOrderBadgeClass(status) {
@@ -161,7 +178,7 @@ var loadDashboard = function () {
 
               if (numberEl) numberEl.textContent = escapeHtml(order.order_number);
               if (contactEl) contactEl.textContent = escapeHtml(order.contact_name || '-');
-              if (typeEl) typeEl.textContent = escapeHtml(getLabel('orderTypeLabels', order.order_type));
+              if (typeEl) typeEl.textContent = escapeHtml(getOrderTypeLabel(order.order_type));
               if (tableEl) {
                 if (order.table_number) {
                   tableEl.style.display = 'inline';
@@ -172,7 +189,7 @@ var loadDashboard = function () {
               }
               if (statusEl) {
                 statusEl.className = 'badge order-status ' + getOrderBadgeClass(order.status);
-                statusEl.textContent = escapeHtml(getLabel('orderStatusLabels', order.status));
+                statusEl.textContent = escapeHtml(getOrderStatusLabel(order.status));
               }
               if (totalEl) totalEl.textContent = formatMoney(order.net_total);
               if (timeEl) timeEl.textContent = formatDateTime(order.opened_at);

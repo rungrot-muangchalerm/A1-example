@@ -1,5 +1,20 @@
 var loadCustomerMenu = function () {
-  var appConfig = window.APP_CONFIG || {};
+  var ORDER_TYPES = ['dine_in', 'takeaway', 'delivery'];
+  var ORDER_TYPE_LABELS = {
+    dine_in: 'ทานที่ร้าน',
+    takeaway: 'กลับบ้าน',
+    delivery: 'เดลิเวอรี',
+  };
+  var ORDER_STATUS_LABELS = {
+    open: 'เปิดออเดอร์',
+    submitted: 'ส่งครัวแล้ว',
+    preparing: 'กำลังปรุง',
+    ready: 'พร้อมเสิร์ฟ',
+    served: 'เสิร์ฟแล้ว',
+    paid: 'ชำระเงินแล้ว',
+    closed: 'ปิดบิลแล้ว',
+    cancelled: 'ยกเลิก',
+  };
   var root = document.getElementById('customer-menu-root');
   if (!root) return;
 
@@ -21,9 +36,12 @@ var loadCustomerMenu = function () {
     });
   }
 
-  function getLabel(collectionName, value) {
-    var labels = appConfig[collectionName] || {};
-    return labels[value] || value || '-';
+  function getOrderTypeLabel(value) {
+    return ORDER_TYPE_LABELS[value] || value || '-';
+  }
+
+  function getOrderStatusLabel(value) {
+    return ORDER_STATUS_LABELS[value] || value || '-';
   }
 
   function getOrderBadgeClass(status) {
@@ -93,10 +111,10 @@ var loadCustomerMenu = function () {
 
     // Populate order type select
     var orderTypeSelect = document.getElementById('customer-menu-order-type');
-    (appConfig.orderTypes || []).forEach(function (type) {
+    ORDER_TYPES.forEach(function (type) {
       var option = document.createElement('option');
       option.value = type;
-      option.textContent = getLabel('orderTypeLabels', type);
+      option.textContent = getOrderTypeLabel(type);
       orderTypeSelect.appendChild(option);
     });
 
@@ -175,9 +193,9 @@ var loadCustomerMenu = function () {
 
           var statusBadge = orderFragment.querySelector('.order-status');
           statusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
-          statusBadge.textContent = getLabel('orderStatusLabels', order.status);
+          statusBadge.textContent = getOrderStatusLabel(order.status);
 
-          var typeText = getLabel('orderTypeLabels', order.order_type);
+          var typeText = getOrderTypeLabel(order.order_type);
           if (order.table_number) {
             typeText += ' | โต๊ะ ' + order.table_number;
           }

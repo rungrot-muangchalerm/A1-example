@@ -1,15 +1,15 @@
 INSERT INTO users (role, username, password_hash, display_name, phone, is_active)
 SELECT seed.role, seed.username, seed.password_hash, seed.display_name, seed.phone, 1
 FROM (
-  SELECT 'admin' AS role, 'admin' AS username, '$2b$10$CfTY1MSAuAdiYHkgFr8Ubuy7e1EPqP4eNL9b4iNrZHQMwJUV0V5pK' AS password_hash, 'ผู้ดูแลระบบ' AS display_name, '0800000001' AS phone
+  SELECT 'admin' AS role, 'admin' AS username, 'admin' AS password_hash, 'ผู้ดูแลระบบ' AS display_name, '0800000001' AS phone
   UNION ALL
-  SELECT 'staff', 'staff', '$2b$10$v.HptlJ.XcgNhAcfbxXVxOCM0L1gR5jKwvv/gdMEjWRbo0Oecr5RS', 'พนักงานรับออเดอร์', '0800000002'
+  SELECT 'staff', 'staff', 'staff', 'พนักงานรับออเดอร์', '0800000002'
   UNION ALL
-  SELECT 'cashier', 'cashier', '$2b$10$A0X9oNFXy9XxLgpS.YgmneGVfoiq1i8ibtghYCp.Pr1a5Ef0i34ou', 'แคชเชียร์', '0800000003'
+  SELECT 'cashier', 'cashier', 'cashier', 'แคชเชียร์', '0800000003'
   UNION ALL
-  SELECT 'kitchen', 'kitchen', '$2b$10$MFrM5lqFO820RFXLs.2s9.DkrEbJ0CbWdMXxgLGWXna3PMmUeme2S', 'หัวหน้าครัว', '0800000004'
+  SELECT 'kitchen', 'kitchen', 'kitchen', 'หัวหน้าครัว', '0800000004'
   UNION ALL
-  SELECT 'customer', 'customer', '$2b$10$LFeflOY74RY6rzUgqSaK3efQyICiPr5zjLTSk.HOhWSVCXgabQEn6', 'ลูกค้าตัวอย่าง', '0800000005'
+  SELECT 'customer', 'customer', 'customer', 'ลูกค้าตัวอย่าง', '0800000005'
 ) AS seed
 WHERE NOT EXISTS (
   SELECT 1 FROM users WHERE users.username = seed.username

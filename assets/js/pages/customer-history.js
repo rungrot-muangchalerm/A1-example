@@ -1,5 +1,19 @@
 var loadCustomerHistory = function () {
-  var appConfig = window.APP_CONFIG || {};
+  var ORDER_TYPE_LABELS = {
+    dine_in: 'ทานที่ร้าน',
+    takeaway: 'กลับบ้าน',
+    delivery: 'เดลิเวอรี',
+  };
+  var ORDER_STATUS_LABELS = {
+    open: 'เปิดออเดอร์',
+    submitted: 'ส่งครัวแล้ว',
+    preparing: 'กำลังปรุง',
+    ready: 'พร้อมเสิร์ฟ',
+    served: 'เสิร์ฟแล้ว',
+    paid: 'ชำระเงินแล้ว',
+    closed: 'ปิดบิลแล้ว',
+    cancelled: 'ยกเลิก',
+  };
   var root = document.getElementById('customer-history-root');
   if (!root) return;
 
@@ -21,9 +35,12 @@ var loadCustomerHistory = function () {
     });
   }
 
-  function getLabel(collectionName, value) {
-    var labels = appConfig[collectionName] || {};
-    return labels[value] || value || '-';
+  function getOrderTypeLabel(value) {
+    return ORDER_TYPE_LABELS[value] || value || '-';
+  }
+
+  function getOrderStatusLabel(value) {
+    return ORDER_STATUS_LABELS[value] || value || '-';
   }
 
   function getOrderBadgeClass(status) {
@@ -93,13 +110,13 @@ var loadCustomerHistory = function () {
         tr.appendChild(orderTd);
 
         var typeTd = document.createElement('td');
-        typeTd.textContent = getLabel('orderTypeLabels', order.order_type) + (order.table_number ? ' | โต๊ะ ' + order.table_number : '');
+        typeTd.textContent = getOrderTypeLabel(order.order_type) + (order.table_number ? ' | โต๊ะ ' + order.table_number : '');
         tr.appendChild(typeTd);
 
         var statusTd = document.createElement('td');
         var statusBadge = document.createElement('span');
         statusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
-        statusBadge.textContent = getLabel('orderStatusLabels', order.status);
+        statusBadge.textContent = getOrderStatusLabel(order.status);
         statusTd.appendChild(statusBadge);
         tr.appendChild(statusTd);
 

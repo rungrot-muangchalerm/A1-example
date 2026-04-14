@@ -1,5 +1,14 @@
 var loadReports = function () {
-  var appConfig = window.APP_CONFIG || {};
+  var ORDER_TYPE_LABELS = {
+    dine_in: 'ทานที่ร้าน',
+    takeaway: 'กลับบ้าน',
+    delivery: 'เดลิเวอรี',
+  };
+  var PAYMENT_METHOD_LABELS = {
+    cash: 'เงินสด',
+    transfer: 'โอนเงิน',
+    card: 'บัตร',
+  };
   var root = document.getElementById('reports-root');
   if (!root) return;
 
@@ -21,9 +30,12 @@ var loadReports = function () {
     });
   }
 
-  function getLabel(collectionName, value) {
-    var labels = appConfig[collectionName] || {};
-    return labels[value] || value || '-';
+  function getOrderTypeLabel(value) {
+    return ORDER_TYPE_LABELS[value] || value || '-';
+  }
+
+  function getPaymentMethodLabel(value) {
+    return PAYMENT_METHOD_LABELS[value] || value || '-';
   }
 
   function buildQuery(query) {
@@ -115,7 +127,7 @@ var loadReports = function () {
     var ordersTypeCol = document.createElement('div');
     ordersTypeCol.className = 'col-xl-6';
     var ordersTypeTable = createDataTable('จำนวนออเดอร์ตามประเภท', ['ประเภท', 'จำนวนออเดอร์', 'ยอดขาย'], resultData.ordersByType || [], function (row) {
-      return [getLabel('orderTypeLabels', row.order_type), row.total_orders, formatMoney(row.total_sales)];
+      return [getOrderTypeLabel(row.order_type), row.total_orders, formatMoney(row.total_sales)];
     });
     ordersTypeCol.appendChild(ordersTypeTable);
     tablesSection.appendChild(ordersTypeCol);
@@ -124,7 +136,7 @@ var loadReports = function () {
     var salesPaymentCol = document.createElement('div');
     salesPaymentCol.className = 'col-xl-6';
     var salesPaymentTable = createDataTable('ยอดขายตามวิธีชำระเงิน', ['วิธีชำระ', 'จำนวนครั้ง', 'ยอดเงิน'], resultData.salesByPaymentMethod || [], function (row) {
-      return [getLabel('paymentMethodLabels', row.payment_method), row.total_payments, formatMoney(row.total_amount)];
+      return [getPaymentMethodLabel(row.payment_method), row.total_payments, formatMoney(row.total_amount)];
     });
     salesPaymentCol.appendChild(salesPaymentTable);
     tablesSection.appendChild(salesPaymentCol);

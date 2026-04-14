@@ -1,5 +1,21 @@
 var loadOrdersList = function () {
-  var appConfig = window.APP_CONFIG || {};
+  var ORDER_STATUSES = ['open', 'submitted', 'preparing', 'ready', 'served', 'paid', 'closed', 'cancelled'];
+  var ORDER_STATUS_LABELS = {
+    open: 'เปิดออเดอร์',
+    submitted: 'ส่งครัวแล้ว',
+    preparing: 'กำลังปรุง',
+    ready: 'พร้อมเสิร์ฟ',
+    served: 'เสิร์ฟแล้ว',
+    paid: 'ชำระเงินแล้ว',
+    closed: 'ปิดบิลแล้ว',
+    cancelled: 'ยกเลิก',
+  };
+  var ORDER_TYPES = ['dine_in', 'takeaway', 'delivery'];
+  var ORDER_TYPE_LABELS = {
+    dine_in: 'ทานที่ร้าน',
+    takeaway: 'กลับบ้าน',
+    delivery: 'เดลิเวอรี',
+  };
   var root = document.getElementById('orders-list-root');
   if (!root) return;
 
@@ -27,9 +43,12 @@ var loadOrdersList = function () {
     });
   }
 
-  function getLabel(collectionName, value) {
-    var labels = appConfig[collectionName] || {};
-    return labels[value] || value || '-';
+  function getOrderStatusLabel(value) {
+    return ORDER_STATUS_LABELS[value] || value || '-';
+  }
+
+  function getOrderTypeLabel(value) {
+    return ORDER_TYPE_LABELS[value] || value || '-';
   }
 
   function getOrderBadgeClass(status) {
@@ -109,19 +128,19 @@ var loadOrdersList = function () {
       searchInput.value = currentSearch;
 
       var statusSelect = filtersCard.querySelector('select[name="status"]');
-      (appConfig.orderStatuses || []).forEach(function (status) {
+      ORDER_STATUSES.forEach(function (status) {
         var option = document.createElement('option');
         option.value = status;
-        option.textContent = getLabel('orderStatusLabels', status);
+        option.textContent = getOrderStatusLabel(status);
         if (currentStatus === status) option.selected = true;
         statusSelect.appendChild(option);
       });
 
       var typeSelect = filtersCard.querySelector('select[name="type"]');
-      (appConfig.orderTypes || []).forEach(function (type) {
+      ORDER_TYPES.forEach(function (type) {
         var option = document.createElement('option');
         option.value = type;
-        option.textContent = getLabel('orderTypeLabels', type);
+        option.textContent = getOrderTypeLabel(type);
         if (currentType === type) option.selected = true;
         typeSelect.appendChild(option);
       });
@@ -137,7 +156,7 @@ var loadOrdersList = function () {
 
           var typeBadge = document.createElement('span');
           typeBadge.className = 'badge bg-light text-dark me-1';
-          typeBadge.textContent = getLabel('orderTypeLabels', order.order_type);
+          typeBadge.textContent = getOrderTypeLabel(order.order_type);
 
           var tableBadge = '';
           if (order.table_number) {
@@ -153,7 +172,7 @@ var loadOrdersList = function () {
 
           var statusBadge = orderCol.querySelector('.badge');
           statusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
-          statusBadge.textContent = getLabel('orderStatusLabels', order.status);
+          statusBadge.textContent = getOrderStatusLabel(order.status);
 
           var badgesDiv = orderCol.querySelector('.order-badges');
           badgesDiv.appendChild(typeBadge);

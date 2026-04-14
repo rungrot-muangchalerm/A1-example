@@ -1,5 +1,26 @@
 var loadCustomerOrderDetail = function () {
-  var appConfig = window.APP_CONFIG || {};
+  var ORDER_TYPE_LABELS = {
+    dine_in: 'ทานที่ร้าน',
+    takeaway: 'กลับบ้าน',
+    delivery: 'เดลิเวอรี',
+  };
+  var ORDER_STATUS_LABELS = {
+    open: 'เปิดออเดอร์',
+    submitted: 'ส่งครัวแล้ว',
+    preparing: 'กำลังปรุง',
+    ready: 'พร้อมเสิร์ฟ',
+    served: 'เสิร์ฟแล้ว',
+    paid: 'ชำระเงินแล้ว',
+    closed: 'ปิดบิลแล้ว',
+    cancelled: 'ยกเลิก',
+  };
+  var KITCHEN_STATUS_LABELS = {
+    waiting: 'รอปรุง',
+    cooking: 'กำลังปรุง',
+    ready: 'พร้อมเสิร์ฟ',
+    served: 'เสิร์ฟแล้ว',
+    cancelled: 'ยกเลิก',
+  };
   var root = document.getElementById('customer-order-detail-root');
   if (!root) return;
 
@@ -21,9 +42,16 @@ var loadCustomerOrderDetail = function () {
     });
   }
 
-  function getLabel(collectionName, value) {
-    var labels = appConfig[collectionName] || {};
-    return labels[value] || value || '-';
+  function getOrderTypeLabel(value) {
+    return ORDER_TYPE_LABELS[value] || value || '-';
+  }
+
+  function getOrderStatusLabel(value) {
+    return ORDER_STATUS_LABELS[value] || value || '-';
+  }
+
+  function getKitchenStatusLabel(value) {
+    return KITCHEN_STATUS_LABELS[value] || value || '-';
   }
 
   function getOrderBadgeClass(status) {
@@ -106,11 +134,11 @@ var loadCustomerOrderDetail = function () {
     headerCard.className = 'card form-card mb-4';
     headerCard.innerHTML = '<div class="card-body"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><div><h1 class="h3 fw-bold mb-1 order-number"></h1><p class="muted-note mb-0 order-meta"></p></div><div class="order-status"></div></div><div class="row g-3"><div class="col-md-6"><strong>ผู้ติดต่อ:</strong> <span class="contact-name"></span></div><div class="col-md-6"><strong>เบอร์โทร:</strong> <span class="contact-phone"></span></div></div></div>';
     headerCard.querySelector('.order-number').textContent = order.order_number || '-';
-    headerCard.querySelector('.order-meta').textContent = getLabel('orderTypeLabels', order.order_type) + ' | ' + formatDateTime(order.opened_at);
+    headerCard.querySelector('.order-meta').textContent = getOrderTypeLabel(order.order_type) + ' | ' + formatDateTime(order.opened_at);
 
     var statusBadge = document.createElement('span');
     statusBadge.className = 'badge ' + getOrderBadgeClass(order.status);
-    statusBadge.textContent = getLabel('orderStatusLabels', order.status);
+    statusBadge.textContent = getOrderStatusLabel(order.status);
     headerCard.querySelector('.order-status').appendChild(statusBadge);
 
     headerCard.querySelector('.contact-name').textContent = order.contact_name || currentUser.display_name || '-';
@@ -159,7 +187,7 @@ var loadCustomerOrderDetail = function () {
         var statusTd = document.createElement('td');
         var statusBadge = document.createElement('span');
         statusBadge.className = 'badge ' + getKitchenBadgeClass(item.kitchen_status);
-        statusBadge.textContent = getLabel('kitchenStatusLabels', item.kitchen_status);
+        statusBadge.textContent = getKitchenStatusLabel(item.kitchen_status);
         statusTd.appendChild(statusBadge);
         tr.appendChild(statusTd);
 

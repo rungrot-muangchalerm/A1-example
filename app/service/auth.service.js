@@ -1,4 +1,3 @@
-const bcrypt = require('bcryptjs');
 const authData = require('../model/auth.model');
 
 const ROLE_LABELS = {
@@ -37,8 +36,7 @@ module.exports = {
       return { ok: false, message: 'ไม่พบบัญชีผู้ใช้งานหรือบัญชีถูกปิดใช้งาน' };
     }
 
-    const isValidPassword = await bcrypt.compare(password, user.password_hash);
-    if (!isValidPassword) {
+    if (password !== user.password_hash) {
       return { ok: false, message: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' };
     }
 
@@ -77,11 +75,10 @@ module.exports = {
     }
 
     // Create user
-    const passwordHash = await bcrypt.hash(password, 10);
     const userId = await authData.createUser({
       role,
       username: normalizedUsername,
-      passwordHash,
+      passwordHash: password,
       displayName: normalizedDisplayName,
       phone: normalizedPhone,
     });
