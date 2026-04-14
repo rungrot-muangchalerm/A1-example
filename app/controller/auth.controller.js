@@ -58,13 +58,11 @@ module.exports = {
 
         res.status(201).json({
           message: 'สมัครสมาชิกสำเร็จ',
-          data: {
-            user: {
-              id: result.data.id,
-              username: result.data.username,
-              display_name: result.data.display_name,
-              role: result.data.role,
-            }
+          user: {
+            id: result.data.id,
+            username: result.data.username,
+            display_name: result.data.display_name,
+            role: result.data.role,
           }
         });
         return;
