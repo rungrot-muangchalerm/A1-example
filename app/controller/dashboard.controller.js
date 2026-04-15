@@ -8,7 +8,7 @@ module.exports = {
         res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ data: result.data });
+      res.status(200).json(result.stats);
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดข้อมูลแดชบอร์ดไม่สำเร็จ' });
