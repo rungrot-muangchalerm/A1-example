@@ -12,6 +12,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดเมนูลูกค้าไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -26,6 +27,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดประวัติออเดอร์ไม่สำเร็จ' });
+      return;
     }
   },
 };

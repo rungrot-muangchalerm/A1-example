@@ -1,44 +1,37 @@
-function loadIndexMenu() {
-  var root = document.getElementById('index-menu-root');
-  if (!root) {
-    return;
-  }
-
+var root = document.getElementById('index-menu-root');
+if (root) {
   var currentUser = window.CURRENT_USER || null;
   var isLoggedIn = !!currentUser;
   var orderLink = isLoggedIn ? '/customer/menu' : '/login';
   var orderText = isLoggedIn ? 'สั่งเลย' : 'เข้าสู่ระบบ';
 
-  function cloneTemplate(templateId) {
-    var template = root.querySelector('#' + templateId);
-    if (!template) {
-      return null;
+  var children = root.children;
+  for (var i = children.length - 1; i >= 0; i--) {
+    if (children[i].tagName !== 'TEMPLATE') {
+      root.removeChild(children[i]);
     }
-    return template.content.cloneNode(true);
   }
 
-  function clearContent() {
+  var loadingTemplate = root.querySelector('#menu-loading-template');
+  var loadingFragment = loadingTemplate ? loadingTemplate.content.cloneNode(true) : null;
+  if (loadingFragment) {
+    root.appendChild(loadingFragment);
+  }
+
+  fetch('/api/menu', {
+    credentials: 'include',
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
     var children = root.children;
     for (var i = children.length - 1; i >= 0; i--) {
       if (children[i].tagName !== 'TEMPLATE') {
         root.removeChild(children[i]);
       }
     }
-  }
-
-  clearContent();
-  var loadingFragment = cloneTemplate('menu-loading-template');
-  if (loadingFragment) {
-    root.appendChild(loadingFragment);
-  }
-
-  fetch('/api/menu', {
-    method: 'GET'
-  }).then(res => res.json()).then(data => {
-    clearContent();
 
     if (!data.ok) {
-      var errorFragment = cloneTemplate('menu-error-template');
+      var errorTemplate = root.querySelector('#menu-error-template');
+      var errorFragment = errorTemplate ? errorTemplate.content.cloneNode(true) : null;
       if (errorFragment) {
         var msgSpan = errorFragment.querySelector('.message');
         if (msgSpan) {
@@ -53,7 +46,8 @@ function loadIndexMenu() {
     var displayItems = menuItems.slice(0, 4);
 
     if (displayItems.length === 0) {
-      var emptyFragment = cloneTemplate('menu-empty-template');
+      var emptyTemplate = root.querySelector('#menu-empty-template');
+      var emptyFragment = emptyTemplate ? emptyTemplate.content.cloneNode(true) : null;
       if (emptyFragment) {
         root.appendChild(emptyFragment);
       }
@@ -61,7 +55,8 @@ function loadIndexMenu() {
     }
 
     displayItems.forEach(function (item) {
-      var itemFragment = cloneTemplate('menu-item-template');
+      var itemTemplate = root.querySelector('#menu-item-template');
+      var itemFragment = itemTemplate ? itemTemplate.content.cloneNode(true) : null;
       if (!itemFragment) {
         return;
       }
@@ -107,5 +102,3 @@ function loadIndexMenu() {
     });
   });
 }
-
-loadIndexMenu();

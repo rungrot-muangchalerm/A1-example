@@ -12,6 +12,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดข้อมูลแดชบอร์ดไม่สำเร็จ' });
+      return;
     }
   },
 };

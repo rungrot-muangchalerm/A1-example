@@ -1,136 +1,132 @@
-function loadAdminTables() {
-  var root = document.getElementById('admin-tables-root');
-  if (!root) {
+var root = document.getElementById('admin-tables-root');
+if (!root) {
+  return;
+}
+
+clearContent();
+var loadingFragment = cloneTemplate('tables-loading-template');
+if (loadingFragment) {
+  root.appendChild(loadingFragment);
+}
+
+fetch('/api/admin/tables', {
+  credentials: 'include',
+  method: 'GET'
+}).then(res => res.json()).then(data => {
+  clearContent();
+
+  if (!data.ok) {
+    var errorFragment = cloneTemplate('tables-error-template');
+    if (errorFragment) {
+      var msgEl = errorFragment.querySelector('.message');
+      if (msgEl) {
+        msgEl.textContent = data.message || 'โหลดข้อมูลโต๊ะไม่สำเร็จ';
+      }
+      root.appendChild(errorFragment);
+    }
     return;
   }
 
-  function cloneTemplate(templateId) {
-    var template = root.querySelector('#' + templateId);
-    if (!template) {
-      return null;
+  var tables = data.data?.tables || [];
+
+  if (tables.length === 0) {
+    var emptyFragment = cloneTemplate('tables-empty-template');
+    if (emptyFragment) {
+      root.appendChild(emptyFragment);
     }
-    return template.content.cloneNode(true);
+    return;
   }
 
-  function clearContent() {
-    var children = root.children;
-    for (var i = children.length - 1; i >= 0; i--) {
-      if (children[i].tagName !== 'TEMPLATE') {
-        root.removeChild(children[i]);
-      }
+  var tableFragment = cloneTemplate('tables-table-template');
+  if (!tableFragment) {
+    return;
+  }
+
+  var tbody = tableFragment.querySelector('.tables-tbody');
+  if (!tbody) {
+    return;
+  }
+
+  tables.forEach(function (table) {
+    var rowFragment = cloneTemplate('table-row-template');
+    if (!rowFragment) {
+      return;
     }
-  }
 
-  clearContent();
-  var loadingFragment = cloneTemplate('tables-loading-template');
-  if (loadingFragment) {
-    root.appendChild(loadingFragment);
-  }
+    var numEl = rowFragment.querySelector('.table-number');
+    if (numEl) {
+      numEl.textContent = 'โต๊ะ ' + (table.table_number || '');
+    }
 
-  fetch('/api/admin/tables', {
-    credentials: 'include',
-    method: 'GET'
-  }).then(res => res.json()).then(data => {
-    clearContent();
+    var seatsEl = rowFragment.querySelector('.table-seats');
+    if (seatsEl) {
+      seatsEl.textContent = (table.seat_count || 0) + ' ที่นั่ง';
+    }
 
-    if (!data.ok) {
-      var errorFragment = cloneTemplate('tables-error-template');
-      if (errorFragment) {
-        var msgEl = errorFragment.querySelector('.message');
-        if (msgEl) {
-          msgEl.textContent = data.message || 'โหลดข้อมูลโต๊ะไม่สำเร็จ';
+    var codeEl = rowFragment.querySelector('.table-code');
+    if (codeEl) {
+      codeEl.textContent = table.table_code || '';
+    }
+
+    var activeEl = rowFragment.querySelector('.table-active-badge');
+    if (activeEl) {
+      activeEl.textContent = table.is_active ? 'ใช้งาน' : 'ปิดใช้งาน';
+      activeEl.classList.add(table.is_active ? 'bg-success' : 'bg-danger');
+    }
+
+    var occEl = rowFragment.querySelector('.table-occupied-badge');
+    if (occEl) {
+      occEl.textContent = table.is_occupied ? 'ไม่ว่าง' : 'ว่าง';
+      occEl.classList.add(table.is_occupied ? 'bg-warning' : 'bg-secondary');
+    }
+
+    var editLink = rowFragment.querySelector('.table-edit-link');
+    if (editLink) {
+      editLink.href = '/admin/tables/' + table.id + '/edit';
+    }
+
+    var deactivateBtn = rowFragment.querySelector('.table-deactivate-btn');
+    if (deactivateBtn && table.is_active) {
+      deactivateBtn.style.display = 'inline-block';
+      deactivateBtn.addEventListener('click', function () {
+        if (!confirm('ต้องการปิดใช้งานโต๊ะนี้?')) {
+          return;
         }
-        root.appendChild(errorFragment);
-      }
-      return;
-    }
 
-    var tables = data.data?.tables || [];
-
-    if (tables.length === 0) {
-      var emptyFragment = cloneTemplate('tables-empty-template');
-      if (emptyFragment) {
-        root.appendChild(emptyFragment);
-      }
-      return;
-    }
-
-    var tableFragment = cloneTemplate('tables-table-template');
-    if (!tableFragment) {
-      return;
-    }
-
-    var tbody = tableFragment.querySelector('.tables-tbody');
-    if (!tbody) {
-      return;
-    }
-
-    tables.forEach(function (table) {
-      var rowFragment = cloneTemplate('table-row-template');
-      if (!rowFragment) {
-        return;
-      }
-
-      var numEl = rowFragment.querySelector('.table-number');
-      if (numEl) {
-        numEl.textContent = 'โต๊ะ ' + (table.table_number || '');
-      }
-
-      var seatsEl = rowFragment.querySelector('.table-seats');
-      if (seatsEl) {
-        seatsEl.textContent = (table.seat_count || 0) + ' ที่นั่ง';
-      }
-
-      var codeEl = rowFragment.querySelector('.table-code');
-      if (codeEl) {
-        codeEl.textContent = table.table_code || '';
-      }
-
-      var activeEl = rowFragment.querySelector('.table-active-badge');
-      if (activeEl) {
-        activeEl.textContent = table.is_active ? 'ใช้งาน' : 'ปิดใช้งาน';
-        activeEl.classList.add(table.is_active ? 'bg-success' : 'bg-danger');
-      }
-
-      var occEl = rowFragment.querySelector('.table-occupied-badge');
-      if (occEl) {
-        occEl.textContent = table.is_occupied ? 'ไม่ว่าง' : 'ว่าง';
-        occEl.classList.add(table.is_occupied ? 'bg-warning' : 'bg-secondary');
-      }
-
-      var editLink = rowFragment.querySelector('.table-edit-link');
-      if (editLink) {
-        editLink.href = '/admin/tables/' + table.id + '/edit';
-      }
-
-      var deactivateBtn = rowFragment.querySelector('.table-deactivate-btn');
-      if (deactivateBtn && table.is_active) {
-        deactivateBtn.style.display = 'inline-block';
-        deactivateBtn.addEventListener('click', function () {
-          if (!confirm('ต้องการปิดใช้งานโต๊ะนี้?')) {
+        fetch('/api/admin/tables/deactivate', {
+          credentials: 'include',
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ table_id: table.id })
+        }).then(res => res.json()).then(saveResult => {
+          if (!saveResult.ok) {
+            alert(saveResult.message || 'ปิดใช้งานโต๊ะไม่สำเร็จ');
             return;
           }
-
-          fetch('/api/admin/tables/deactivate', {
-            credentials: 'include',
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ table_id: table.id })
-          }).then(res => res.json()).then(saveResult => {
-            if (!saveResult.ok) {
-              alert(saveResult.message || 'ปิดใช้งานโต๊ะไม่สำเร็จ');
-              return;
-            }
-            window.location.reload();
-          });
+          window.location.reload();
         });
-      }
+      });
+    }
 
-      tbody.appendChild(rowFragment);
-    });
-
-    root.appendChild(tableFragment);
+    tbody.appendChild(rowFragment);
   });
+
+  root.appendChild(tableFragment);
+});
+
+function cloneTemplate(templateId) {
+  var template = root.querySelector('#' + templateId);
+  if (!template) {
+    return null;
+  }
+  return template.content.cloneNode(true);
 }
 
-loadAdminTables();
+function clearContent() {
+  var children = root.children;
+  for (var i = children.length - 1; i >= 0; i--) {
+    if (children[i].tagName !== 'TEMPLATE') {
+      root.removeChild(children[i]);
+    }
+  }
+}

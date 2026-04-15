@@ -1,4 +1,5 @@
-function loadCustomerMenu() {
+var root = document.getElementById('customer-menu-root');
+if (root) {
   var ORDER_TYPES = ['dine_in', 'takeaway', 'delivery'];
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
@@ -16,84 +17,22 @@ function loadCustomerMenu() {
     cancelled: 'ยกเลิก'
   };
 
-  var root = document.getElementById('customer-menu-root');
-  if (!root) {
-    return;
-  }
-
-  function formatMoney(value) {
-    return new Intl.NumberFormat('th-TH', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(Number(value || 0));
-  }
-
-  function formatDateTime(value) {
-    if (!value) {
-      return '-';
-    }
-    return new Date(value).toLocaleString('th-TH', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  function getOrderTypeLabel(value) {
-    return ORDER_TYPE_LABELS[value] || value || '-';
-  }
-
-  function getOrderStatusLabel(value) {
-    return ORDER_STATUS_LABELS[value] || value || '-';
-  }
-
-  function getOrderBadgeClass(status) {
-    if (status === 'cancelled') {
-      return 'text-bg-danger';
-    }
-    if (status === 'closed') {
-      return 'text-bg-dark';
-    }
-    if (status === 'paid' || status === 'served') {
-      return 'text-bg-success';
-    }
-    if (status === 'ready') {
-      return 'text-bg-info';
-    }
-    if (status === 'preparing' || status === 'submitted' || status === 'open') {
-      return 'text-bg-secondary';
-    }
-    return 'text-bg-secondary';
-  }
-
-  function buildQuery(query) {
-    var params = new URLSearchParams();
-    Object.entries(query || {}).forEach(function (entry) {
-      var key = entry[0];
-      var value = entry[1];
-      if (value === undefined || value === null || value === '') {
-        return;
-      }
-      params.set(key, value);
-    });
-    return params.toString();
-  }
-
-  function cloneTemplate(templateId) {
-    var template = root.querySelector('#' + templateId);
-    if (!template) {
-      return null;
-    }
-    return template.content.cloneNode(true);
-  }
-
-  var queryString = buildQuery({
+  var queryParams = new URLSearchParams();
+  var query = {
     table_code: new URLSearchParams(window.location.search).get('table_code') || ''
+  };
+  Object.entries(query).forEach(function (entry) {
+    var key = entry[0];
+    var value = entry[1];
+    if (value === undefined || value === null || value === '') {
+      return;
+    }
+    queryParams.set(key, value);
   });
+  var queryString = queryParams.toString();
 
-  var loadingFragment = cloneTemplate('menu-loading-template');
+  var loadingTemplate = root.querySelector('#menu-loading-template');
+  var loadingFragment = loadingTemplate ? loadingTemplate.content.cloneNode(true) : null;
   if (loadingFragment) {
     root.textContent = '';
     root.appendChild(loadingFragment);
@@ -104,7 +43,8 @@ function loadCustomerMenu() {
     method: 'GET'
   }).then(res => res.json()).then(data => {
     if (!data.ok) {
-      var errorFragment = cloneTemplate('menu-error-template');
+      var errorTemplate = root.querySelector('#menu-error-template');
+      var errorFragment = errorTemplate ? errorTemplate.content.cloneNode(true) : null;
       if (errorFragment) {
         errorFragment.querySelector('.alert').textContent = data.message || 'โหลดเมนูไม่สำเร็จ กรุณาลองใหม่';
         root.textContent = '';
@@ -116,7 +56,8 @@ function loadCustomerMenu() {
     var resultData = data.data || {};
     var currentUser = window.CURRENT_USER || {};
 
-    var mainFragment = cloneTemplate('menu-main-template');
+    var mainTemplate = root.querySelector('#menu-main-template');
+    var mainFragment = mainTemplate ? mainTemplate.content.cloneNode(true) : null;
     if (!mainFragment) {
       return;
     }
@@ -151,7 +92,8 @@ function loadCustomerMenu() {
 
     var filterContainer = document.getElementById('category-filters');
     (resultData.groupedMenu || []).forEach(function (group) {
-      var btnFragment = cloneTemplate('category-filter-btn-template');
+      var btnTemplate = root.querySelector('#category-filter-btn-template');
+      var btnFragment = btnTemplate ? btnTemplate.content.cloneNode(true) : null;
       if (btnFragment) {
         var btn = btnFragment.querySelector('.category-filter-btn');
         btn.textContent = group.categoryName;
@@ -162,13 +104,15 @@ function loadCustomerMenu() {
 
     var menuContainer = document.getElementById('menu-container');
     (resultData.groupedMenu || []).forEach(function (group) {
-      var catFragment = cloneTemplate('menu-category-template');
+      var catTemplate = root.querySelector('#menu-category-template');
+      var catFragment = catTemplate ? catTemplate.content.cloneNode(true) : null;
       if (catFragment) {
         catFragment.querySelector('.category-name').textContent = group.categoryName;
         var itemsContainer = catFragment.querySelector('.category-items');
 
         (group.items || []).forEach(function (item) {
-          var itemFragment = cloneTemplate('menu-item-template');
+          var itemTemplate = root.querySelector('#menu-item-template');
+          var itemFragment = itemTemplate ? itemTemplate.content.cloneNode(true) : null;
           if (itemFragment) {
             var card = itemFragment.querySelector('.menu-item-card');
             card.setAttribute('data-item-id', item.id);
@@ -198,7 +142,8 @@ function loadCustomerMenu() {
       ordersRow.className = 'row g-3';
 
       resultData.orders.forEach(function (order) {
-        var orderFragment = cloneTemplate('menu-order-template');
+        var orderTemplate = root.querySelector('#menu-order-template');
+        var orderFragment = orderTemplate ? orderTemplate.content.cloneNode(true) : null;
         if (orderFragment) {
           orderFragment.querySelector('.order-number').textContent = order.order_number;
           orderFragment.querySelector('.order-datetime').textContent = formatDateTime(order.opened_at);
@@ -277,7 +222,8 @@ function loadCustomerMenu() {
       } else {
         cartContainer.textContent = '';
         cartItems.forEach(function (item, index) {
-          var itemFragment = cloneTemplate('cart-item-template');
+          var itemTemplate = root.querySelector('#cart-item-template');
+          var itemFragment = itemTemplate ? itemTemplate.content.cloneNode(true) : null;
           if (itemFragment) {
             itemFragment.querySelector('.cart-item-name').textContent = item.name;
             itemFragment.querySelector('.cart-item-price').textContent = formatMoney(item.price) + ' x ' + item.quantity;
@@ -407,4 +353,49 @@ function loadCustomerMenu() {
   });
 }
 
-loadCustomerMenu();
+function formatMoney(value) {
+  return new Intl.NumberFormat('th-TH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(Number(value || 0));
+}
+
+function formatDateTime(value) {
+  if (!value) {
+    return '-';
+  }
+  return new Date(value).toLocaleString('th-TH', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function getOrderTypeLabel(value) {
+  return ORDER_TYPE_LABELS[value] || value || '-';
+}
+
+function getOrderStatusLabel(value) {
+  return ORDER_STATUS_LABELS[value] || value || '-';
+}
+
+function getOrderBadgeClass(status) {
+  if (status === 'cancelled') {
+    return 'text-bg-danger';
+  }
+  if (status === 'closed') {
+    return 'text-bg-dark';
+  }
+  if (status === 'paid' || status === 'served') {
+    return 'text-bg-success';
+  }
+  if (status === 'ready') {
+    return 'text-bg-info';
+  }
+  if (status === 'preparing' || status === 'submitted' || status === 'open') {
+    return 'text-bg-secondary';
+  }
+  return 'text-bg-secondary';
+}

@@ -1,4 +1,5 @@
-function loadCustomerHistory() {
+var root = document.getElementById('customer-history-root');
+if (root) {
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
     takeaway: 'กลับบ้าน',
@@ -14,58 +15,6 @@ function loadCustomerHistory() {
     closed: 'ปิดบิลแล้ว',
     cancelled: 'ยกเลิก'
   };
-
-  var root = document.getElementById('customer-history-root');
-  if (!root) {
-    return;
-  }
-
-  function formatMoney(value) {
-    return new Intl.NumberFormat('th-TH', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(Number(value || 0));
-  }
-
-  function formatDateTime(value) {
-    if (!value) {
-      return '-';
-    }
-    return new Date(value).toLocaleString('th-TH', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  function getOrderTypeLabel(value) {
-    return ORDER_TYPE_LABELS[value] || value || '-';
-  }
-
-  function getOrderStatusLabel(value) {
-    return ORDER_STATUS_LABELS[value] || value || '-';
-  }
-
-  function getOrderBadgeClass(status) {
-    if (status === 'cancelled') {
-      return 'text-bg-danger';
-    }
-    if (status === 'closed') {
-      return 'text-bg-dark';
-    }
-    if (status === 'paid' || status === 'served') {
-      return 'text-bg-success';
-    }
-    if (status === 'ready') {
-      return 'text-bg-info';
-    }
-    if (status === 'preparing' || status === 'submitted' || status === 'open') {
-      return 'text-bg-secondary';
-    }
-    return 'text-bg-secondary';
-  }
 
   root.textContent = '';
   var loadingDiv = document.createElement('div');
@@ -153,4 +102,49 @@ function loadCustomerHistory() {
   });
 }
 
-loadCustomerHistory();
+function formatMoney(value) {
+  return new Intl.NumberFormat('th-TH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(Number(value || 0));
+}
+
+function formatDateTime(value) {
+  if (!value) {
+    return '-';
+  }
+  return new Date(value).toLocaleString('th-TH', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function getOrderTypeLabel(value) {
+  return ORDER_TYPE_LABELS[value] || value || '-';
+}
+
+function getOrderStatusLabel(value) {
+  return ORDER_STATUS_LABELS[value] || value || '-';
+}
+
+function getOrderBadgeClass(status) {
+  if (status === 'cancelled') {
+    return 'text-bg-danger';
+  }
+  if (status === 'closed') {
+    return 'text-bg-dark';
+  }
+  if (status === 'paid' || status === 'served') {
+    return 'text-bg-success';
+  }
+  if (status === 'ready') {
+    return 'text-bg-info';
+  }
+  if (status === 'preparing' || status === 'submitted' || status === 'open') {
+    return 'text-bg-secondary';
+  }
+  return 'text-bg-secondary';
+}

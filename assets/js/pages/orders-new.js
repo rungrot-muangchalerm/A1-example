@@ -1,4 +1,5 @@
-function loadOrdersNew() {
+var root = document.getElementById('orders-new-root');
+if (root) {
   var ORDER_TYPES = ['dine_in', 'takeaway', 'delivery'];
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
@@ -11,35 +12,11 @@ function loadOrdersNew() {
     percent: 'เปอร์เซ็นต์'
   };
 
-  var root = document.getElementById('orders-new-root');
-  if (!root) {
-    return;
-  }
-
-  function getOrderTypeLabel(value) {
-    return ORDER_TYPE_LABELS[value] || value || '-';
-  }
-
-  function getDiscountTypeLabel(value) {
-    return DISCOUNT_TYPE_LABELS[value] || value || '-';
-  }
-
-  function createLoadingHtml() {
-    var div = document.createElement('div');
-    div.className = 'd-flex justify-content-center py-5';
-    div.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">กำลังโหลด...</span></div><p class="mt-3 text-muted">กำลังโหลดฟอร์มเปิดออเดอร์...</p></div>';
-    return div;
-  }
-
-  function createErrorHtml(message) {
-    var div = document.createElement('div');
-    div.className = 'alert alert-danger';
-    div.textContent = message;
-    return div;
-  }
-
   root.textContent = '';
-  root.appendChild(createLoadingHtml());
+  var loadingDiv = document.createElement('div');
+  loadingDiv.className = 'd-flex justify-content-center py-5';
+  loadingDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">กำลังโหลด...</span></div><p class="mt-3 text-muted">กำลังโหลดฟอร์มเปิดออเดอร์...</p></div>';
+  root.appendChild(loadingDiv);
 
   fetch('/api/orders/form-data', {
     credentials: 'include',
@@ -47,7 +24,10 @@ function loadOrdersNew() {
   }).then(res => res.json()).then(data => {
     if (!data.ok) {
       root.textContent = '';
-      root.appendChild(createErrorHtml(data.message || 'โหลดข้อมูลไม่สำเร็จ'));
+      var errorDiv = document.createElement('div');
+      errorDiv.className = 'alert alert-danger';
+      errorDiv.textContent = data.message || 'โหลดข้อมูลไม่สำเร็จ';
+      root.appendChild(errorDiv);
       return;
     }
 
@@ -207,4 +187,10 @@ function loadOrdersNew() {
   });
 }
 
-loadOrdersNew();
+function getOrderTypeLabel(value) {
+  return ORDER_TYPE_LABELS[value] || value || '-';
+}
+
+function getDiscountTypeLabel(value) {
+  return DISCOUNT_TYPE_LABELS[value] || value || '-';
+}

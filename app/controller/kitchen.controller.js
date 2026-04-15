@@ -12,6 +12,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดคิวครัวไม่สำเร็จ' });
+      return;
     }
   },
   updateItemStatus: async (req, res) => {
@@ -25,6 +26,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'อัปเดตสถานะครัวไม่สำเร็จ' });
+      return;
     }
   },
 };

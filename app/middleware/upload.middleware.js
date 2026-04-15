@@ -5,7 +5,7 @@ const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 5 * 1024 * 1024,
+    fileSize: 100 * 1024 * 1024,
   },
   fileFilter: (req, file, callback) => {
     if (!allowedMimeTypes.includes(file.mimetype)) {

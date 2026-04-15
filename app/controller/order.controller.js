@@ -20,6 +20,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดออเดอร์ไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -34,6 +35,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดข้อมูลตั้งต้นไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -48,6 +50,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'สร้างออเดอร์ไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -62,6 +65,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดรายละเอียดออเดอร์ไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -76,6 +80,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'เพิ่มรายการอาหารไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -90,6 +95,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'แก้ไขรายการอาหารไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -104,6 +110,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'ยกเลิกรายการอาหารไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -118,6 +125,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'ส่งออเดอร์เข้าครัวไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -132,6 +140,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'อัปเดตส่วนลดไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -146,6 +155,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'บันทึกการชำระเงินไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -160,6 +170,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'ปิดบิลไม่สำเร็จ' });
+      return;
     }
   },
 };

@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-exports.router = router;
 const path = require('path');
 const middleware = require('../../middleware/jwt.middleware');
 

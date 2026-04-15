@@ -1,131 +1,127 @@
-function loadAdminUsers() {
-  var root = document.getElementById('admin-users-root');
-  if (!root) {
+var root = document.getElementById('admin-users-root');
+if (!root) {
+  return;
+}
+
+clearContent();
+var loadingFragment = cloneTemplate('users-loading-template');
+if (loadingFragment) {
+  root.appendChild(loadingFragment);
+}
+
+fetch('/api/admin/users', {
+  credentials: 'include',
+  method: 'GET'
+}).then(res => res.json()).then(data => {
+  clearContent();
+
+  if (!data.ok) {
+    var errorFragment = cloneTemplate('users-error-template');
+    if (errorFragment) {
+      var msgEl = errorFragment.querySelector('.message');
+      if (msgEl) {
+        msgEl.textContent = data.message || 'โหลดข้อมูลผู้ใช้ไม่สำเร็จ';
+      }
+      root.appendChild(errorFragment);
+    }
     return;
   }
 
-  function cloneTemplate(templateId) {
-    var template = root.querySelector('#' + templateId);
-    if (!template) {
-      return null;
+  var users = data.data?.users || [];
+
+  if (users.length === 0) {
+    var emptyFragment = cloneTemplate('users-empty-template');
+    if (emptyFragment) {
+      root.appendChild(emptyFragment);
     }
-    return template.content.cloneNode(true);
+    return;
   }
 
-  function clearContent() {
-    var children = root.children;
-    for (var i = children.length - 1; i >= 0; i--) {
-      if (children[i].tagName !== 'TEMPLATE') {
-        root.removeChild(children[i]);
-      }
+  var tableFragment = cloneTemplate('users-table-template');
+  if (!tableFragment) {
+    return;
+  }
+
+  var tbody = tableFragment.querySelector('.users-tbody');
+  if (!tbody) {
+    return;
+  }
+
+  users.forEach(function (user) {
+    var rowFragment = cloneTemplate('user-row-template');
+    if (!rowFragment) {
+      return;
     }
-  }
 
-  clearContent();
-  var loadingFragment = cloneTemplate('users-loading-template');
-  if (loadingFragment) {
-    root.appendChild(loadingFragment);
-  }
+    var displayNameEl = rowFragment.querySelector('.user-display-name');
+    if (displayNameEl) {
+      displayNameEl.textContent = user.display_name || '';
+    }
 
-  fetch('/api/admin/users', {
-    credentials: 'include',
-    method: 'GET'
-  }).then(res => res.json()).then(data => {
-    clearContent();
+    var usernameEl = rowFragment.querySelector('.user-username');
+    if (usernameEl) {
+      usernameEl.textContent = user.username || '';
+    }
 
-    if (!data.ok) {
-      var errorFragment = cloneTemplate('users-error-template');
-      if (errorFragment) {
-        var msgEl = errorFragment.querySelector('.message');
-        if (msgEl) {
-          msgEl.textContent = data.message || 'โหลดข้อมูลผู้ใช้ไม่สำเร็จ';
+    var roleEl = rowFragment.querySelector('.user-role');
+    if (roleEl) {
+      roleEl.textContent = user.role_display_name || user.role || '';
+    }
+
+    var statusEl = rowFragment.querySelector('.user-status-badge');
+    if (statusEl) {
+      statusEl.textContent = user.is_active ? 'ใช้งาน' : 'ปิดใช้งาน';
+      statusEl.classList.add(user.is_active ? 'bg-success' : 'bg-danger');
+    }
+
+    var editLink = rowFragment.querySelector('.user-edit-link');
+    if (editLink) {
+      editLink.href = '/admin/users/' + user.id + '/edit';
+    }
+
+    var deactivateBtn = rowFragment.querySelector('.user-deactivate-btn');
+    if (deactivateBtn && user.is_active) {
+      deactivateBtn.style.display = 'inline-block';
+      deactivateBtn.setAttribute('data-user-id', user.id);
+      deactivateBtn.addEventListener('click', function () {
+        if (!confirm('ต้องการปิดใช้งานผู้ใช้นี้?')) {
+          return;
         }
-        root.appendChild(errorFragment);
-      }
-      return;
-    }
 
-    var users = data.data?.users || [];
-
-    if (users.length === 0) {
-      var emptyFragment = cloneTemplate('users-empty-template');
-      if (emptyFragment) {
-        root.appendChild(emptyFragment);
-      }
-      return;
-    }
-
-    var tableFragment = cloneTemplate('users-table-template');
-    if (!tableFragment) {
-      return;
-    }
-
-    var tbody = tableFragment.querySelector('.users-tbody');
-    if (!tbody) {
-      return;
-    }
-
-    users.forEach(function (user) {
-      var rowFragment = cloneTemplate('user-row-template');
-      if (!rowFragment) {
-        return;
-      }
-
-      var displayNameEl = rowFragment.querySelector('.user-display-name');
-      if (displayNameEl) {
-        displayNameEl.textContent = user.display_name || '';
-      }
-
-      var usernameEl = rowFragment.querySelector('.user-username');
-      if (usernameEl) {
-        usernameEl.textContent = user.username || '';
-      }
-
-      var roleEl = rowFragment.querySelector('.user-role');
-      if (roleEl) {
-        roleEl.textContent = user.role_display_name || user.role || '';
-      }
-
-      var statusEl = rowFragment.querySelector('.user-status-badge');
-      if (statusEl) {
-        statusEl.textContent = user.is_active ? 'ใช้งาน' : 'ปิดใช้งาน';
-        statusEl.classList.add(user.is_active ? 'bg-success' : 'bg-danger');
-      }
-
-      var editLink = rowFragment.querySelector('.user-edit-link');
-      if (editLink) {
-        editLink.href = '/admin/users/' + user.id + '/edit';
-      }
-
-      var deactivateBtn = rowFragment.querySelector('.user-deactivate-btn');
-      if (deactivateBtn && user.is_active) {
-        deactivateBtn.style.display = 'inline-block';
-        deactivateBtn.setAttribute('data-user-id', user.id);
-        deactivateBtn.addEventListener('click', function () {
-          if (!confirm('ต้องการปิดใช้งานผู้ใช้นี้?')) {
+        fetch('/api/admin/users/deactivate', {
+          credentials: 'include',
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: user.id })
+        }).then(res => res.json()).then(saveResult => {
+          if (!saveResult.ok) {
+            alert(saveResult.message || 'ปิดใช้งานผู้ใช้ไม่สำเร็จ');
             return;
           }
-
-          fetch('/api/admin/users/deactivate', {
-            credentials: 'include',
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: user.id })
-          }).then(res => res.json()).then(saveResult => {
-            if (!saveResult.ok) {
-              alert(saveResult.message || 'ปิดใช้งานผู้ใช้ไม่สำเร็จ');
-              return;
-            }
-            window.location.reload();
-          });
+          window.location.reload();
         });
-      }
+      });
+    }
 
-      tbody.appendChild(rowFragment);
-    });
-
-    root.appendChild(tableFragment);
+    tbody.appendChild(rowFragment);
   });
+
+  root.appendChild(tableFragment);
+});
+
+function cloneTemplate(templateId) {
+  var template = root.querySelector('#' + templateId);
+  if (!template) {
+    return null;
+  }
+  return template.content.cloneNode(true);
 }
 
-loadAdminUsers();
+function clearContent() {
+  var children = root.children;
+  for (var i = children.length - 1; i >= 0; i--) {
+    if (children[i].tagName !== 'TEMPLATE') {
+      root.removeChild(children[i]);
+    }
+  }
+}

@@ -39,6 +39,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
+      return;
     }
   },
 
@@ -72,6 +73,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'เกิดข้อผิดพลาดในการสมัครสมาชิก' });
+      return;
     }
   },
 
@@ -83,6 +85,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'เกิดข้อผิดพลาดในการออกจากระบบ' });
+      return;
     }
   },
 
@@ -96,6 +99,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'เกิดข้อผิดพลาด' });
+      return;
     }
   },
 };

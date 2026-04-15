@@ -12,6 +12,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดข้อมูลผู้ใช้ไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -33,6 +34,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'บันทึกข้อมูลผู้ใช้ไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -47,6 +49,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'ปิดใช้งานผู้ใช้ไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -61,6 +64,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดหมวดหมู่ไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -80,6 +84,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'บันทึกหมวดหมู่ไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -94,6 +99,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'ปิดใช้งานหมวดหมู่ไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -108,6 +114,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดเมนูไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -133,6 +140,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'บันทึกข้อมูลเมนูไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -147,6 +155,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'ปิดใช้งานเมนูไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -161,6 +170,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'โหลดข้อมูลโต๊ะไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -181,6 +191,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'บันทึกข้อมูลโต๊ะไม่สำเร็จ' });
+      return;
     }
   },
 
@@ -195,6 +206,7 @@ module.exports = {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'ปิดใช้งานโต๊ะไม่สำเร็จ' });
+      return;
     }
   },
 };

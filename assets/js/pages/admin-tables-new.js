@@ -1,71 +1,67 @@
-function loadAdminTablesNew() {
-  var root = document.getElementById('admin-tables-new-root');
-  if (!root) {
-    return;
-  }
-
-  function cloneTemplate(templateId) {
-    var template = root.querySelector('#' + templateId);
-    if (!template) {
-      return null;
-    }
-    return template.content.cloneNode(true);
-  }
-
-  var alertFragment = cloneTemplate('tables-new-alert-template');
-  if (alertFragment) {
-    root.appendChild(alertFragment);
-  }
-
-  var formFragment = cloneTemplate('tables-new-form-template');
-  if (!formFragment) {
-    return;
-  }
-
-  var form = formFragment.querySelector('#admin-tables-new-form');
-
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var submitBtn = form.querySelector('button[type="submit"]');
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'กำลังบันทึก...';
-
-    var formData = new FormData(form);
-    var payload = {
-      table_number: String(formData.get('table_number') || '').trim(),
-      seat_count: parseInt(formData.get('seat_count') || 0, 10),
-      is_active: formData.get('is_active') === '1'
-    };
-
-    fetch('/api/admin/tables/save', {
-      credentials: 'include',
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(res => res.json()).then(saveResult => {
-      if (!saveResult.ok) {
-        var alertDiv = document.getElementById('admin-tables-new-alert');
-        alertDiv.textContent = '';
-        var errorDiv = document.createElement('div');
-        errorDiv.className = 'alert alert-danger alert-dismissible fade show';
-        errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
-        var closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.className = 'btn-close';
-        closeBtn.setAttribute('data-bs-dismiss', 'alert');
-        errorDiv.appendChild(closeBtn);
-        alertDiv.appendChild(errorDiv);
-
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'บันทึกโต๊ะ';
-        return;
-      }
-
-      window.location.href = '/admin/tables?success=' + encodeURIComponent('เพิ่มโต๊ะสำเร็จ');
-    });
-  });
-
-  root.appendChild(formFragment);
+var root = document.getElementById('admin-tables-new-root');
+if (!root) {
+  return;
 }
 
-loadAdminTablesNew();
+var alertFragment = cloneTemplate('tables-new-alert-template');
+if (alertFragment) {
+  root.appendChild(alertFragment);
+}
+
+var formFragment = cloneTemplate('tables-new-form-template');
+if (!formFragment) {
+  return;
+}
+
+var form = formFragment.querySelector('#admin-tables-new-form');
+
+form.addEventListener('submit', function (event) {
+  event.preventDefault();
+  var submitBtn = form.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'กำลังบันทึก...';
+
+  var formData = new FormData(form);
+  var payload = {
+    table_number: String(formData.get('table_number') || '').trim(),
+    seat_count: parseInt(formData.get('seat_count') || 0, 10),
+    is_active: formData.get('is_active') === '1'
+  };
+
+  fetch('/api/admin/tables/save', {
+    credentials: 'include',
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(res => res.json()).then(saveResult => {
+    if (!saveResult.ok) {
+      var alertDiv = document.getElementById('admin-tables-new-alert');
+      alertDiv.textContent = '';
+      var errorDiv = document.createElement('div');
+      errorDiv.className = 'alert alert-danger alert-dismissible fade show';
+      errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn-close';
+      closeBtn.setAttribute('data-bs-dismiss', 'alert');
+      errorDiv.appendChild(closeBtn);
+      alertDiv.appendChild(errorDiv);
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'บันทึกโต๊ะ';
+      return;
+    }
+
+    window.location.href = '/admin/tables?success=' + encodeURIComponent('เพิ่มโต๊ะสำเร็จ');
+  });
+});
+
+root.appendChild(formFragment);
+
+function cloneTemplate(templateId) {
+  var template = root.querySelector('#' + templateId);
+  if (!template) {
+    return null;
+  }
+  return template.content.cloneNode(true);
+}

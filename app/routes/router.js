@@ -8,17 +8,23 @@ router.use(require('./frontend/frontend.routes'));
 // Mount API routes
 router.use('/api', require('./api/api.routes'));
 
-// 500 Error Handler - ตอบกลับตรงๆ ไม่มีการ wrap
+// 500 Error Handler
 router.use((error, req, res, next) => {
   console.error(error);
-  res.status(500);
-  res.send('Server Error: ' + error.message);
+  if (req.path.startsWith('/api')) {
+    res.status(500).json({ message: 'เกิดข้อผิดพลาด' });
+    return;
+  }
+  res.status(500).render('page/500', { title: 'เกิดข้อผิดพลาด' });
 });
 
-// 404 Handler - ตอบกลับตรงๆ
+// 404 Handler
 router.use((req, res) => {
-  res.status(404);
-  res.send('Not Found: ' + req.path);
+  if (req.path.startsWith('/api')) {
+    res.status(404).json({ message: 'ไม่พบข้อมูล' });
+    return;
+  }
+  res.status(404).render('page/404', { title: 'ไม่พบหน้าที่คุณต้องการ' });
 });
 
 module.exports = router;

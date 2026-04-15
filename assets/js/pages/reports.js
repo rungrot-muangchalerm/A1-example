@@ -1,4 +1,5 @@
-function loadReports() {
+var root = document.getElementById('reports-root');
+if (root) {
   var ORDER_TYPE_LABELS = {
     dine_in: 'ทานที่ร้าน',
     takeaway: 'กลับบ้าน',
@@ -10,57 +11,21 @@ function loadReports() {
     card: 'บัตร'
   };
 
-  var root = document.getElementById('reports-root');
-  if (!root) {
-    return;
-  }
-
-  function formatMoney(value) {
-    return new Intl.NumberFormat('th-TH', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(Number(value || 0));
-  }
-
-  function formatDateTime(value) {
-    if (!value) {
-      return '-';
-    }
-    return new Date(value).toLocaleString('th-TH', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  function getOrderTypeLabel(value) {
-    return ORDER_TYPE_LABELS[value] || value || '-';
-  }
-
-  function getPaymentMethodLabel(value) {
-    return PAYMENT_METHOD_LABELS[value] || value || '-';
-  }
-
-  function buildQuery(query) {
-    var params = new URLSearchParams();
-    Object.entries(query || {}).forEach(function (entry) {
-      var key = entry[0];
-      var value = entry[1];
-      if (value === undefined || value === null || value === '') {
-        return;
-      }
-      params.set(key, value);
-    });
-    return params.toString();
-  }
-
   var urlParams = new URLSearchParams(window.location.search);
-  var queryString = buildQuery({
+  var queryParams = new URLSearchParams();
+  var query = {
     date_from: urlParams.get('date_from') || '',
     date_to: urlParams.get('date_to') || ''
+  };
+  Object.entries(query).forEach(function (entry) {
+    var key = entry[0];
+    var value = entry[1];
+    if (value === undefined || value === null || value === '') {
+      return;
+    }
+    queryParams.set(key, value);
   });
+  var queryString = queryParams.toString();
 
   root.textContent = '';
   var loadingDiv = document.createElement('div');
@@ -150,68 +115,103 @@ function loadReports() {
     document.getElementById('reports-filter-form').addEventListener('submit', function (event) {
       event.preventDefault();
       var payload = Object.fromEntries(new FormData(event.currentTarget).entries());
-      var nextQuery = buildQuery(payload);
+      var nextParams = new URLSearchParams();
+      Object.entries(payload).forEach(function (entry) {
+        var key = entry[0];
+        var value = entry[1];
+        if (value === undefined || value === null || value === '') {
+          return;
+        }
+        nextParams.set(key, value);
+      });
+      var nextQuery = nextParams.toString();
       window.location.href = '/reports' + (nextQuery ? '?' + nextQuery : '');
     });
   });
-
-  function createDataTable(title, headers, data, rowMapper) {
-    var card = document.createElement('div');
-    card.className = 'card form-card h-100';
-
-    var cardBody = document.createElement('div');
-    cardBody.className = 'card-body';
-
-    var heading = document.createElement('h2');
-    heading.className = 'h5 fw-bold mb-3';
-    heading.textContent = title;
-    cardBody.appendChild(heading);
-
-    var tableResponsive = document.createElement('div');
-    tableResponsive.className = 'table-responsive';
-
-    var table = document.createElement('table');
-    table.className = 'table';
-
-    var thead = document.createElement('thead');
-    var headerTr = document.createElement('tr');
-    headers.forEach(function (header) {
-      var th = document.createElement('th');
-      th.textContent = header;
-      headerTr.appendChild(th);
-    });
-    thead.appendChild(headerTr);
-    table.appendChild(thead);
-
-    var tbody = document.createElement('tbody');
-    if (data.length) {
-      data.forEach(function (row) {
-        var tr = document.createElement('tr');
-        var cells = rowMapper(row);
-        cells.forEach(function (cell) {
-          var td = document.createElement('td');
-          td.textContent = cell;
-          tr.appendChild(td);
-        });
-        tbody.appendChild(tr);
-      });
-    } else {
-      var emptyTr = document.createElement('tr');
-      var emptyTd = document.createElement('td');
-      emptyTd.colSpan = headers.length;
-      emptyTd.className = 'text-center text-secondary py-4';
-      emptyTd.textContent = 'ไม่มีข้อมูล';
-      emptyTr.appendChild(emptyTd);
-      tbody.appendChild(emptyTr);
-    }
-    table.appendChild(tbody);
-
-    tableResponsive.appendChild(table);
-    cardBody.appendChild(tableResponsive);
-    card.appendChild(cardBody);
-
-    return card;
-  }
 }
 
-loadReports();
+function formatMoney(value) {
+  return new Intl.NumberFormat('th-TH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(Number(value || 0));
+}
+
+function formatDateTime(value) {
+  if (!value) {
+    return '-';
+  }
+  return new Date(value).toLocaleString('th-TH', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function getOrderTypeLabel(value) {
+  return ORDER_TYPE_LABELS[value] || value || '-';
+}
+
+function getPaymentMethodLabel(value) {
+  return PAYMENT_METHOD_LABELS[value] || value || '-';
+}
+
+function createDataTable(title, headers, data, rowMapper) {
+  var card = document.createElement('div');
+  card.className = 'card form-card h-100';
+
+  var cardBody = document.createElement('div');
+  cardBody.className = 'card-body';
+
+  var heading = document.createElement('h2');
+  heading.className = 'h5 fw-bold mb-3';
+  heading.textContent = title;
+  cardBody.appendChild(heading);
+
+  var tableResponsive = document.createElement('div');
+  tableResponsive.className = 'table-responsive';
+
+  var table = document.createElement('table');
+  table.className = 'table';
+
+  var thead = document.createElement('thead');
+  var headerTr = document.createElement('tr');
+  headers.forEach(function (header) {
+    var th = document.createElement('th');
+    th.textContent = header;
+    headerTr.appendChild(th);
+  });
+  thead.appendChild(headerTr);
+  table.appendChild(thead);
+
+  var tbody = document.createElement('tbody');
+  if (data.length) {
+    data.forEach(function (row) {
+      var tr = document.createElement('tr');
+      var cells = rowMapper(row);
+      cells.forEach(function (cell) {
+        var td = document.createElement('td');
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  } else {
+    var emptyTr = document.createElement('tr');
+    var emptyTd = document.createElement('td');
+    emptyTd.colSpan = headers.length;
+    emptyTd.className = 'text-center text-secondary py-4';
+    emptyTd.textContent = 'ไม่มีข้อมูล';
+    emptyTr.appendChild(emptyTd);
+    tbody.appendChild(emptyTr);
+  }
+  table.appendChild(tbody);
+
+  tableResponsive.appendChild(table);
+  cardBody.appendChild(tableResponsive);
+  card.appendChild(cardBody);
+
+  return card;
+}
