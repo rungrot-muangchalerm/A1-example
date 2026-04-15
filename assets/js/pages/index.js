@@ -1,4 +1,5 @@
 
+document.getElementById('index').classList.add('active');
 fetch('/api/menu', {
   method: 'GET',
 }).then(res => res.json()).then(data => {
