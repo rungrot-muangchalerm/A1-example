@@ -2,13 +2,13 @@ fetch('/api/auth/me', {
   method: 'GET',
   credentials: 'include'
 }).then(res => res.json()).then(data => {
-  console.log(data);
+  // console.log(data);
   if (data.message === 'ไม่ได้เข้าสู่ระบบ') {
     document.getElementById('logout').classList.add('d-none');
     return;
   }
   if (data.role === 'admin') {
-    console.log('ผู้ใช้เป็นแอดมิน');
+    // console.log('ผู้ใช้เป็นแอดมิน');
     document.getElementById('dashboard').classList.remove('d-none');
     document.getElementById('users').classList.remove('d-none');
     document.getElementById('categories').classList.remove('d-none');
