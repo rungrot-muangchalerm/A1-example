@@ -39,12 +39,12 @@ module.exports = {
     );
   },
 
-  deactivateUser: async (userId) => {
+  updateUserStatus: async (userId, isActive) => {
     await db.execute(
       `UPDATE users
-       SET is_active = 0, updated_at = CURRENT_TIMESTAMP
+       SET is_active = ?, updated_at = CURRENT_TIMESTAMP
        WHERE id = ?`,
-      [userId]
+      [isActive ? 1 : 0, userId]
     );
   },
 

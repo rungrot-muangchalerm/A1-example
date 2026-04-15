@@ -76,14 +76,20 @@ module.exports = {
     await adminData.updateUser(userId, payload);
     return { ok: true, message: 'บันทึกข้อมูลผู้ใช้สำเร็จ' };
   },
-  deactivateUser: async (userId) => {
+  changeUserStatus: async (userId, isActive) => {
     const existing = await authData.findUserById(userId);
     if (!existing) {
-      return { ok: false, message: 'ไม่พบผู้ใช้ที่ต้องการปิดใช้งาน' };
+      return { ok: false, message: 'ไม่พบผู้ใช้ที่ต้องการเปลี่ยนสถานะ' };
     }
 
-    await adminData.deactivateUser(userId);
-    return { ok: true, message: 'ปิดใช้งานผู้ใช้แล้ว' };
+    const nextStatus = String(isActive) === '1' || isActive === 1 || isActive === true ? 1 : 0;
+
+    await adminData.updateUserStatus(userId, nextStatus);
+    return {
+      ok: true,
+      message: nextStatus ? 'เปิดใช้งานผู้ใช้แล้ว' : 'ปิดใช้งานผู้ใช้แล้ว',
+      is_active: nextStatus,
+    };
   },
   getCategoriesData: async () => {
     const categories = await adminData.listCategories();

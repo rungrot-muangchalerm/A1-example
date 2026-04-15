@@ -38,17 +38,21 @@ module.exports = {
     }
   },
 
-  deactivateUser: async (req, res) => {
+  changeUserStatus: async (req, res) => {
     try {
-      const result = await adminService.deactivateUser(req.body.user_id);
+      const result = await adminService.changeUserStatus(req.body.user_id, req.body.is_active);
       if (!result.ok) {
-        res.status(400).json({ message: result.message });
+        res.status(400).json({ ok: false, message: result.message });
         return;
       }
-      res.status(200).json({ data: result.data });
+      res.status(200).json({
+        ok: true,
+        message: result.message,
+        is_active: result.is_active,
+      });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: 'ปิดใช้งานผู้ใช้ไม่สำเร็จ' });
+      res.status(500).json({ ok: false, message: 'เปลี่ยนสถานะผู้ใช้ไม่สำเร็จ' });
       return;
     }
   },
