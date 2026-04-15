@@ -53,7 +53,7 @@ if (root) {
       return;
     }
 
-    var resultData = data.data || {};
+    var resultData = data;
     var currentUser = window.CURRENT_USER || {};
 
     var mainTemplate = root.querySelector('#menu-main-template');
