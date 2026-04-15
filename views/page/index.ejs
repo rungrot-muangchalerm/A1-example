@@ -19,7 +19,7 @@
     <template id="menu-error-template">
       <div class="col-12">
         <div class="alert alert-danger" role="alert">
-          <span class="message"></span>
+          <span class="message">โหลดเมนูไม่สำเร็จ</span>
         </div>
       </div>
     </template>
@@ -42,12 +42,12 @@
             <img class="menu-image card-img-top" style="height: 180px; object-fit: cover; display: none;" alt="">
           </div>
           <div class="card-body">
-            <span class="badge bg-secondary menu-category"></span>
-            <h5 class="card-title fw-bold mt-2 menu-name"></h5>
-            <p class="card-text text-muted small menu-description"></p>
+            <span class="badge bg-secondary" data-role="menu-category"></span>
+            <h5 data-role="menu-name" class="card-title fw-bold mt-2 "></h5>
+            <p data-role="menu-description" class="card-text text-muted small"></p>
             <div class="d-flex justify-content-between align-items-center">
-              <span class="fw-bold text-primary fs-5 menu-price"></span>
-              <a href="#" class="btn btn-primary btn-sm menu-order-link">สั่งเลย</a>
+              <span data-role="menu-price" class="fw-bold text-primary fs-5"></span>
+              <a data-role="menu-order-link" href="/customer/menu" class="btn btn-primary btn-sm">สั่งเลย</a>
             </div>
           </div>
         </div>
