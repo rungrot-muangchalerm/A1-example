@@ -18,10 +18,10 @@ module.exports = {
 
       const data = await menuData.getMenuData(user, tableCode);
 
-      res.status(200).json({ data });
+      res.status(200).json({ ok: true, ...data });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: 'โหลดเมนูไม่สำเร็จ' });
+      res.status(500).json({ ok: false, message: 'โหลดเมนูไม่สำเร็จ' });
       return;
     }
   },
