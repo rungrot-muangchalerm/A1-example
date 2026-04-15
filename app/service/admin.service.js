@@ -12,12 +12,8 @@ function buildTableCode(tableNumber) {
 
 module.exports = {
   getUsersData: async () => {
-    const [users, roles] = await Promise.all([
-      adminData.listUsers(false),
-      adminData.listRoles(true),
-    ]);
-
-    return { ok: true, data: { users, roles } };
+    const users = await adminData.listUsers(false);
+    return { ok: true, users };
   },
   saveUser: async ({ userId, role, username, password, displayName, phone }) => {
     const normalizedUsername = String(username || '').trim();
