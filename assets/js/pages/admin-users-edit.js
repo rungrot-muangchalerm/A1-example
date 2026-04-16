@@ -1,9 +1,7 @@
 const userId = window.location.pathname.split('/')[3];
 
-loadUserEdit();
-
 function saveUserEdit() {
-  var submitBtn = document.getElementById('save-user-edit-btn');
+  const submitBtn = document.getElementById('save-user-edit-btn');
 
   submitBtn.disabled = true;
   submitBtn.textContent = 'กำลังบันทึก...';
@@ -44,3 +42,4 @@ function loadUserEdit() {
     document.getElementById('user-is-active').value = data.is_active ? '1' : '0';
   });
 }
+loadUserEdit();
