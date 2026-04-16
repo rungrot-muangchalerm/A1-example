@@ -10,72 +10,64 @@
     <h1 class="h3 fw-bold mb-0">แก้ไขผู้ใช้</h1>
   </div>
 
-  <div id="admin-users-edit-root" data-user-id="<%= userId %>">
-    <template id="users-edit-error-template">
-      <div class="alert alert-danger"></div>
-    </template>
+  <div id="admin-users-edit-root">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-bold mb-4">ข้อมูลผู้ใช้</h2>
 
-    <template id="users-edit-alert-template">
-      <div id="admin-users-edit-alert" class="mb-3"></div>
-    </template>
+            <form id="admin-users-edit-form">
+              <div class="mb-3">
+                <label class="form-label">บทบาท <span class="text-danger">*</span></label>
+                <select id="user-role" class="form-select" name="role" required>
+                  <option value="admin">ผู้ดูแลระบบ</option>
+                  <option value="staff">พนักงานรับออเดอร์</option>
+                  <option value="cashier">แคชเชียร์</option>
+                  <option value="kitchen">ครัว</option>
+                  <option value="customer">ลูกค้า</option>
+                </select>
+              </div>
 
-    <template id="users-edit-form-template">
-      <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-          <div class="card shadow-sm">
-            <div class="card-body p-4">
-              <h2 class="h5 fw-bold mb-4">ข้อมูลผู้ใช้</h2>
+              <div class="mb-3">
+                <label class="form-label">ชื่อผู้ใช้</label>
+                <input id="user-username" type="text" class="form-control username-input" disabled autocomplete="username">
+                <div class="form-text">ไม่สามารถเปลี่ยนชื่อผู้ใช้ได้</div>
+              </div>
 
-              <form id="admin-users-edit-form">
-                <input type="hidden" name="user_id">
+              <div class="mb-3">
+                <label class="form-label">รหัสผ่านใหม่</label>
+                <input id="user-password" type="password" class="form-control" name="password" placeholder="เว้นว่างไว้หากไม่ต้องการเปลี่ยน" minlength="6" autocomplete="new-password">
+                <div class="form-text">อย่างน้อย 6 ตัวอักษร</div>
+              </div>
 
-                <div class="mb-3">
-                  <label class="form-label">บทบาท <span class="text-danger">*</span></label>
-                  <select class="form-select" name="role" required>
-                    <!-- Options will be inserted here -->
-                  </select>
-                </div>
+              <div class="mb-3">
+                <label class="form-label">ชื่อที่แสดง <span class="text-danger">*</span></label>
+                <input id="user-display-name" type="text" class="form-control" name="display_name" required>
+              </div>
 
-                <div class="mb-3">
-                  <label class="form-label">ชื่อผู้ใช้</label>
-                  <input type="text" class="form-control username-input" disabled>
-                  <div class="form-text">ไม่สามารถเปลี่ยนชื่อผู้ใช้ได้</div>
-                </div>
+              <div class="mb-3">
+                <label class="form-label">เบอร์โทรศัพท์</label>
+                <input id="user-phone" type="tel" class="form-control" name="phone" placeholder="เช่น 0812345678">
+              </div>
 
-                <div class="mb-3">
-                  <label class="form-label">รหัสผ่านใหม่</label>
-                  <input type="password" class="form-control" name="password" placeholder="เว้นว่างไว้หากไม่ต้องการเปลี่ยน" minlength="6">
-                  <div class="form-text">อย่างน้อย 6 ตัวอักษร</div>
-                </div>
+              <div class="mb-4">
+                <label class="form-label">สถานะ</label>
+                <select id="user-is-active" class="form-select" name="is_active">
+                  <option value="1">เปิด</option>
+                  <option value="0">ปิด</option>
+                </select>
+              </div>
 
-                <div class="mb-3">
-                  <label class="form-label">ชื่อที่แสดง <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control" name="display_name" required>
-                </div>
-
-                <div class="mb-3">
-                  <label class="form-label">เบอร์โทรศัพท์</label>
-                  <input type="tel" class="form-control" name="phone" placeholder="เช่น 0812345678">
-                </div>
-
-                <div class="mb-4">
-                  <label class="form-label">สถานะ</label>
-                  <select class="form-select" name="is_active">
-                    <option value="1">ใช้งาน</option>
-                    <option value="0">ปิดใช้งาน</option>
-                  </select>
-                </div>
-
-                <div class="d-flex gap-2">
-                  <a href="/admin/users" class="btn btn-outline-secondary">ยกเลิก</a>
-                  <button type="submit" class="btn btn-primary flex-fill">บันทึกข้อมูล</button>
-                </div>
-              </form>
-            </div>
+              <div class="d-flex gap-2">
+                <a href="/admin/users" class="btn btn-outline-secondary">ยกเลิก</a>
+                <button id="save-user-edit-btn" type="button" class="btn btn-primary flex-fill" onclick="saveUserEdit()">บันทึกข้อมูล</button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
-    </template>
+    </div>
   </div>
 </div>
 

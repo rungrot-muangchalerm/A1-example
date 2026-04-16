@@ -16,21 +16,37 @@ module.exports = {
     }
   },
 
+  getUser: async (req, res) => {
+    try {
+      const result = await adminService.getUserData(req.params.userId);
+      if (!result.ok) {
+        res.status(404).json({ message: result.message });
+        return;
+      }
+      res.status(200).json(result.user);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'โหลดข้อมูลผู้ใช้ไม่สำเร็จ' });
+      return;
+    }
+  },
+
   saveUser: async (req, res) => {
     try {
       const result = await adminService.saveUser({
-        userId: req.body.user_id,
+        userId: req.params.userId || req.body.user_id,
         role: req.body.role,
         username: req.body.username,
         password: req.body.password,
         displayName: req.body.display_name,
         phone: req.body.phone,
+        isActive: req.body.is_active,
       });
       if (!result.ok) {
         res.status(400).json({ message: result.message });
         return;
       }
-      res.status(200).json({ data: result.data });
+      res.status(200).json({ ok: true, message: result.message });
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: 'บันทึกข้อมูลผู้ใช้ไม่สำเร็จ' });

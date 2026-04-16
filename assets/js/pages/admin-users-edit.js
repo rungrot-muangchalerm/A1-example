@@ -1,124 +1,46 @@
-var root = document.getElementById('admin-users-edit-root');
-if (!root) {
-  return;
-}
+const userId = window.location.pathname.split('/')[3];
 
-var userId = root.getAttribute('data-user-id');
-if (!userId) {
-  showError('ไม่พบรหัสผู้ใช้');
-  return;
-}
+loadUserEdit();
 
-var alertFragment = cloneTemplate('users-edit-alert-template');
-if (alertFragment) {
-  root.appendChild(alertFragment);
-}
+function saveUserEdit() {
+  var submitBtn = document.getElementById('save-user-edit-btn');
 
-var formFragment = cloneTemplate('users-edit-form-template');
-if (!formFragment) {
-  return;
-}
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'กำลังบันทึก...';
 
-var form = formFragment.querySelector('#admin-users-edit-form');
-
-fetch('/api/admin/users', {
-  credentials: 'include',
-  method: 'GET'
-}).then(res => res.json()).then(data => {
-  if (!data.ok) {
-    showError(data.message || 'โหลดข้อมูลไม่สำเร็จ');
-    return;
-  }
-
-  var users = data.data?.users || [];
-  var roles = data.data?.roles || [];
-  var user = users.find(function (u) { return String(u.id) === String(userId); });
-
-  if (!user) {
-    showError('ไม่พบผู้ใช้นี้');
-    return;
-  }
-
-  var roleSelect = form.querySelector('select[name="role"]');
-  roles.forEach(function (role) {
-    var option = document.createElement('option');
-    option.value = role.name;
-    option.textContent = role.display_name;
-    if (user.role === role.name) {
-      option.selected = true;
-    }
-    roleSelect.appendChild(option);
-  });
-
-  form.querySelector('input[name="user_id"]').value = user.id;
-  form.querySelector('.username-input').value = user.username || '';
-  form.querySelector('input[name="display_name"]').value = user.display_name || '';
-  form.querySelector('input[name="phone"]').value = user.phone || '';
-  form.querySelector('select[name="is_active"]').value = user.is_active ? '1' : '0';
-
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var submitBtn = form.querySelector('button[type="submit"]');
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'กำลังบันทึก...';
-
-    var formData = new FormData(form);
-    var payload = {
-      user_id: parseInt(formData.get('user_id') || 0, 10),
-      role: String(formData.get('role') || '').trim(),
-      display_name: String(formData.get('display_name') || '').trim(),
-      phone: String(formData.get('phone') || '').trim(),
-      is_active: formData.get('is_active') === '1'
-    };
-
-    var password = String(formData.get('password') || '').trim();
-    if (password) {
-      payload.password = password;
+  fetch(`/api/admin/users/save/${userId}`, {
+    credentials: 'include',
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      role: document.getElementById('user-role').value,
+      display_name: document.getElementById('user-display-name').value,
+      phone: document.getElementById('user-phone').value,
+      is_active: document.getElementById('user-is-active').value,
+      password: document.getElementById('user-password').value
+    })
+  }).then(res => res.json()).then(data => {
+    if (data.ok) {
+      document.getElementById('user-password').value = '';
+      loadUserEdit();
     }
 
-    fetch('/api/admin/users/save', {
-      credentials: 'include',
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(res => res.json()).then(saveResult => {
-      if (!saveResult.ok) {
-        var alertDiv = document.getElementById('admin-users-edit-alert');
-        alertDiv.textContent = '';
-        var errorDiv = document.createElement('div');
-        errorDiv.className = 'alert alert-danger alert-dismissible fade show';
-        errorDiv.textContent = saveResult.message || 'บันทึกไม่สำเร็จ';
-        var closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.className = 'btn-close';
-        closeBtn.setAttribute('data-bs-dismiss', 'alert');
-        errorDiv.appendChild(closeBtn);
-        alertDiv.appendChild(errorDiv);
-
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'บันทึกข้อมูล';
-        return;
-      }
-
-      window.location.href = '/admin/users?success=' + encodeURIComponent('บันทึกข้อมูลสำเร็จ');
-    });
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'บันทึกข้อมูล';
   });
-
-  root.appendChild(formFragment);
-});
-
-function cloneTemplate(templateId) {
-  var template = root.querySelector('#' + templateId);
-  if (!template) {
-    return null;
-  }
-  return template.content.cloneNode(true);
 }
 
-function showError(message) {
-  var errorFragment = cloneTemplate('users-edit-error-template');
-  if (errorFragment) {
-    errorFragment.querySelector('.alert').textContent = message;
-    root.appendChild(errorFragment);
-  }
+function loadUserEdit() {
+  fetch(`/api/user/${userId}`, {
+    credentials: 'include',
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    document.getElementById('user-role').value = data.role || '';
+    document.getElementById('user-username').value = data.username || '';
+    document.getElementById('user-display-name').value = data.display_name || '';
+    document.getElementById('user-phone').value = data.phone || '';
+    document.getElementById('user-is-active').value = data.is_active ? '1' : '0';
+  });
 }

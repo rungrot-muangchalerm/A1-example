@@ -8,6 +8,7 @@ router.use(jwtMiddleware.authenticate, jwtMiddleware.requireRoleApi('admin'));
 
 router.get('/users', adminController.getUsers);
 router.post('/users/save', adminController.saveUser);
+router.post('/users/save/:userId', adminController.saveUser);
 router.post('/users/status', adminController.changeUserStatus);
 router.get('/categories', adminController.getCategories);
 router.post('/categories/save', adminController.saveCategory);

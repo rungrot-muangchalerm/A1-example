@@ -15,12 +15,32 @@ module.exports = {
     const users = await adminData.listUsers(false);
     return { ok: true, users };
   },
-  saveUser: async ({ userId, role, username, password, displayName, phone }) => {
+  getUserData: async (userId) => {
+    const user = await authData.findUserById(userId);
+    if (!user) {
+      return { ok: false, message: 'ไม่พบผู้ใช้' };
+    }
+
+    return {
+      ok: true,
+      user: {
+        id: user.id,
+        role: user.role,
+        username: user.username,
+        display_name: user.display_name,
+        phone: user.phone,
+        is_active: user.is_active,
+        created_at: user.created_at,
+        updated_at: user.updated_at,
+      }
+    };
+  },
+  saveUser: async ({ userId, role, username, password, displayName, phone, isActive }) => {
     const normalizedUsername = String(username || '').trim();
     const normalizedDisplayName = String(displayName || '').trim();
     const normalizedPhone = String(phone || '').trim();
 
-    if (!role || !normalizedUsername || !normalizedDisplayName) {
+    if (!role || !normalizedDisplayName) {
       return { ok: false, message: 'กรุณากรอกข้อมูลผู้ใช้ให้ครบ' };
     }
 
@@ -30,6 +50,10 @@ module.exports = {
     }
 
     if (!userId) {
+      if (!normalizedUsername) {
+        return { ok: false, message: 'กรุณากรอกข้อมูลผู้ใช้ให้ครบ' };
+      }
+
       if (!password) {
         return { ok: false, message: 'กรุณากำหนดรหัสผ่านสำหรับผู้ใช้ใหม่' };
       }
@@ -56,17 +80,15 @@ module.exports = {
       return { ok: false, message: 'ไม่พบผู้ใช้ที่ต้องการแก้ไข' };
     }
 
-    const userWithSameUsername = await authData.findUserByUsername(normalizedUsername);
-    if (userWithSameUsername && String(userWithSameUsername.id) !== String(userId)) {
-      return { ok: false, message: 'ชื่อผู้ใช้นี้ถูกใช้งานแล้ว' };
-    }
-
     const payload = {
       role,
-      username: normalizedUsername,
+      username: existing.username,
       display_name: normalizedDisplayName,
       phone: normalizedPhone || null,
-      is_active: existing.is_active,
+      is_active:
+        typeof isActive === 'undefined'
+          ? existing.is_active
+          : (String(isActive) === '1' || isActive === 1 || isActive === true ? 1 : 0),
     };
 
     if (password) {

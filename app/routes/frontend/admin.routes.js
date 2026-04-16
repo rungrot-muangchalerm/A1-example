@@ -19,8 +19,7 @@ router.get('/users/new', middleware.verify, middleware.role('admin'), (req, res)
 router.get('/users/:userId/edit', middleware.verify, middleware.role('admin'), (req, res) => {
   res.render(path.join(__dirname, '../../../views/page/admin/users-edit.ejs'), {
     layout: path.join(__dirname, '../../../views/layouts/main.layout.ejs'),
-    title: 'แก้ไขผู้ใช้ - ร้านอาหารบ้านสวน',
-    userId: req.params.userId
+    title: 'แก้ไขผู้ใช้ - ร้านอาหารบ้านสวน'
   });
 });
 

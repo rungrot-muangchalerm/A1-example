@@ -1,9 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const apiController = require('../../controller/api.controller');
+const adminController = require('../../controller/admin.controller');
+const jwtMiddleware = require('../../middleware/jwt.middleware');
 
 router.get('/health', apiController.health);
 router.get('/menu', apiController.getMenu);
+router.get('/user/:userId', jwtMiddleware.authenticate, jwtMiddleware.requireRoleApi('admin'), adminController.getUser);
 
 router.use('/auth', require('./auth.routes'));
 router.use('/dashboard', require('./dashboard.routes'));
